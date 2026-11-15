@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171512">
+  <title>The Daily Grind | Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark site-nav sticky-top">
+  <div class="container">
+    <a class="navbar-brand brand" href="#"><span class="brand-mark">D</span><span id="navCafeName">THE DAILY GRIND</span></a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navMenu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <div class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+        <a class="nav-link" href="#menu">Menu</a><a class="nav-link" href="#story">Our cafe</a>
+        <button class="btn btn-outline-light btn-sm rounded-pill px-3" id="cartOpen">Your order <span id="cartCount" class="cart-count">0</span></button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-shade"></div>
+  <div class="container hero-content">
+    <p class="eyebrow">GOOD COFFEE. GOOD FOOD. GOOD MOOD.</p>
+    <h1>A little pause.<br><em>A lot of flavour.</em></h1>
+    <p class="hero-copy">Freshly prepared favourites, thoughtful ingredients and your kind of cafe moment.</p>
+    <a class="btn btn-copper btn-lg rounded-pill px-4" href="#menu">Explore the menu <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="hero-note">MADE FRESH · SERVED WITH CARE</div>
+</header>
+
+<section class="intro-strip"><div class="container d-flex flex-wrap justify-content-between gap-3"><span>☕ Coffee worth slowing down for</span><span>✦ Freshly prepared to order</span><span>⌂ Scan your table QR to order</span></div></section>
+
+<main>
+<section class="section-pad" id="menu">
+  <div class="container">
+    <div class="section-heading">
+      <div><p class="eyebrow dark">A FEW HOUSE FAVOURITES</p><h2>Made for your <em>cravings.</em></h2></div>
+      <p class="muted section-side">Choose your favourites and we'll bring them to your table.</p>
+    </div>
+    <div class="menu-tabs" id="categoryTabs">
+      <button class="menu-tab active" data-category="All">All</button>
+      <button class="menu-tab" data-category="Coffee">Coffee</button>
+      <button class="menu-tab" data-category="Food">Food</button>
+      <button class="menu-tab" data-category="Desserts">Desserts</button>
+      <button class="menu-tab" data-category="Drinks">Drinks</button>
+    </div>
+    <div class="row g-4" id="menuGrid"></div>
+  </div>
+</section>
+
+<section class="story-section" id="story"><div class="container"><div class="row align-items-center g-5">
+  <div class="col-lg-6"><div class="story-image"></div></div>
+  <div class="col-lg-6"><p class="eyebrow">THE CAFE FEELING</p><h2>Good things take<br><em>a little time.</em></h2><p class="story-copy">We believe the best cafe moments are simple: a familiar favourite, something new to try and a table where you can take your time.</p><p class="story-copy">Place your order from your table. Our team will take it from there.</p><a href="#menu" class="text-link">Find your favourite ↗</a></div>
+</div></div></section>
+</main>
+
+<footer class="site-footer"><div class="container d-flex flex-wrap justify-content-between gap-3"><span class="brand">THE DAILY GRIND</span><span>Freshly made. Happily shared.</span><span>© <span id="year"></span> The Daily Grind</span></div></footer>
+
+<div class="offcanvas offcanvas-end cart-panel" tabindex="-1" id="cartPanel">
+  <div class="offcanvas-header"><div><p class="eyebrow dark mb-1">YOUR SELECTION</p><h4 class="mb-0">Your order</h4></div><button class="btn-close" data-bs-dismiss="offcanvas"></button></div>
+  <div class="offcanvas-body d-flex flex-column">
+    <div id="cartItems" class="flex-grow-1"></div>
+    <div class="cart-total"><div class="d-flex justify-content-between mb-3"><span>Subtotal</span><strong id="cartTotal">₹0</strong></div>
+      <label class="form-label" for="tableNumber">Table number</label><input class="form-control mb-3" id="tableNumber" type="number" min="1" max="100" placeholder="e.g. 05">
+      <button class="btn btn-copper w-100" id="checkoutBtn">Continue to payment</button>
+      <p class="small muted mt-2 mb-0">Please check your items and table number before placing the order.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="paymentModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content payment-modal">
+  <div class="modal-header border-0"><div><p class="eyebrow dark mb-1">ALMOST THERE</p><h4 class="mb-0">Complete your order</h4></div><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="payment-total"><span>Amount to pay</span><strong id="payAmount">₹0</strong></div>
+    <p class="small muted">Pay using your UPI app to the cafe's UPI ID below. Then tap “I have paid”. The manager will verify the payment in the merchant UPI app before accepting your order.</p>
+    <div class="upi-box"><span class="small muted">CAFE UPI ID</span><strong id="upiId">Set cafe UPI ID in firebase-config.js</strong><button class="btn btn-sm btn-outline-dark mt-2" id="copyUpi">Copy UPI ID</button></div>
+    
+<div class="mb-3">
+  <label class="form-label" for="customerName">
+    Your name <span class="text-danger">*</span>
+  </label>
+  <input
+    id="customerName"
+    class="form-control"
+    type="text"
+    maxlength="60"
+    placeholder="Enter your name"
+    required
+  >
+  <small class="text-muted">Please enter your name to place an order.</small>
+</div>
+
+    <button class="btn btn-copper w-100" id="placeOrderBtn">I have paid — place order</button>
+    <p class="tiny muted mt-2 mb-0">Tapping this button only notifies the cafe. It does not prove that payment succeeded.</p>
+    <div id="orderFeedback" class="mt-3"></div>
+  </div>
+</div></div></div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="siteToast" class="toast"><div class="toast-body" id="toastText"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="customer.js"></script>
+</body></html>

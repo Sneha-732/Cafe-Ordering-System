@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Manager authorization is based on a manually-created allowlist document:
+    // managerUids/{AUTH_UID} must exist. Only an administrator should create it.
+    function isManager() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/managerUids/$(request.auth.uid));
+    }
+
+    match /orders/{orderId} {
+      // Customer can submit an order request. This does NOT prove payment.
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'tableNumber','customerName','items','total','currency',
+          'paymentStatus','orderStatus','createdAt','createdAtClient'
+        ]) &&
+        request.resource.data.tableNumber is int &&
+        request.resource.data.tableNumber >= 1 &&
+        request.resource.data.tableNumber <= 100 &&
+        request.resource.data.total is number &&
+        request.resource.data.total > 0 &&
+        request.resource.data.currency == 'INR' &&
+        request.resource.data.paymentStatus == 'verification_requested' &&
+        request.resource.data.orderStatus == 'awaiting_payment_verification' &&
+        request.resource.data.items is list &&
+        request.resource.data.items.size() > 0 &&
+        request.resource.data.items.size() <= 20 &&
+        request.resource.data.customerName is string &&
+        request.resource.data.customerName.size() <= 60;
+
+      // A customer can fetch one order by its unguessable document ID to check
+      // with staff; listing all orders is manager-only.
+      allow get: if isManager() || resource != null;
+      allow list: if isManager();
+      allow update, delete: if isManager();
+    }
+
+    match /managerUids/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
