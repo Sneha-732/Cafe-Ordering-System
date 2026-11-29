@@ -1,17 +1,940 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Manager | The Daily Grind</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
-<body class="manager-body">
-<nav class="navbar navbar-dark site-nav"><div class="container"><a class="navbar-brand brand" href="index.html"><span class="brand-mark">D</span> CAFE MANAGER</a><a class="btn btn-outline-light btn-sm rounded-pill" href="index.html">Customer site</a></div></nav>
-<main class="container manager-wrap">
-  <section id="loginPanel" class="login-card"><p class="eyebrow dark">STAFF ACCESS</p><h1>Manager <em>login.</em></h1><p class="muted">Sign in using the manager account created in Firebase Authentication.</p>
-    <form id="loginForm"><label class="form-label">Email</label><input id="loginEmail" class="form-control mb-3" type="email" required><label class="form-label">Password</label><input id="loginPassword" class="form-control mb-3" type="password" required><button class="btn btn-copper w-100">Sign in</button><div id="loginError" class="text-danger small mt-3"></div></form>
-  </section>
-  <section id="dashboard" hidden>
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><p class="eyebrow dark mb-1">LIVE ORDER DESK</p><h1>Orders <em>overview.</em></h1><p class="muted mb-0">New orders appear here automatically.</p></div><button id="logoutBtn" class="btn btn-outline-dark rounded-pill">Sign out</button></div>
-    <div class="row g-3 mb-4"><div class="col-md-4"><div class="stat-card"><span>Awaiting verification</span><strong id="pendingCount">0</strong></div></div><div class="col-md-4"><div class="stat-card"><span>Accepted / preparing</span><strong id="activeCount">0</strong></div></div><div class="col-md-4"><div class="stat-card"><span>Ready / completed</span><strong id="readyCount">0</strong></div></div></div>
-    <div class="d-flex flex-wrap gap-2 mb-3"><button class="filter-btn active" data-filter="All">All orders</button><button class="filter-btn" data-filter="Payment check">Payment check</button><button class="filter-btn" data-filter="Accepted">Accepted</button><button class="filter-btn" data-filter="Preparing">Preparing</button><button class="filter-btn" data-filter="Ready">Ready</button></div>
-    <div id="ordersList" class="row g-3"></div>
-  </section>
-</main>
-<script type="module" src="manager.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Daily Grind | Manager Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="orders-feature.css">
+
+  <style>
+    :root {
+      --espresso: #241812;
+      --espresso-light: #35251d;
+      --cream: #f6f2eb;
+      --paper: #ffffff;
+      --copper: #b97850;
+      --text: #29221d;
+      --muted: #91877f;
+      --border: #eee8e0;
+      --green: #398365;
+      --red: #bd5550;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .manager-layout {
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: var(--espresso);
+      color: white;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      padding: 5px 10px 35px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+
+    .brand h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 25px;
+      margin: 0;
+      color: #f4dfc8;
+    }
+
+    .brand p {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: #c5a58c;
+      margin: 8px 0 0;
+    }
+
+    .nav-label {
+      color: #9d8778;
+      font-size: 10px;
+      letter-spacing: 2px;
+      margin: 30px 10px 14px;
+      text-transform: uppercase;
+    }
+
+    .nav-item {
+      padding: 13px 14px;
+      border-radius: 9px;
+      color: #d5c8bd;
+      font-size: 13px;
+      margin-bottom: 7px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .nav-item.active {
+      background: #493126;
+      color: #f1c39e;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 25px;
+    }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 35px 42px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      gap: 15px;
+    }
+
+    .topbar h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .topbar p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 7px 0 0;
+    }
+
+    .admin-tag {
+      background: #efe3d6;
+      color: #80543a;
+      padding: 10px 16px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 32px 0 17px;
+      gap: 15px;
+    }
+
+    .section-heading h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      margin: 0;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 5px 0 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stat-card {
+      background: var(--paper);
+      padding: 23px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      box-shadow: 0 4px 15px rgba(50,30,15,.035);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 29px;
+      font-weight: 600;
+      margin-top: 12px;
+      color: var(--espresso);
+    }
+
+    .stat-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 7px;
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 25px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 15px rgba(50,30,15,.035);
+    }
+
+    .panel h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      margin: 0 0 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #66584e;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea,
+    #salesDate {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      background: #fcfaf7;
+      border-radius: 8px;
+      outline: none;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus,
+    #salesDate:focus {
+      border-color: var(--copper);
+    }
+
+    .form-group textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+
+    .primary-btn {
+      background: var(--espresso);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .primary-btn:hover {
+      background: var(--copper);
+    }
+
+    .secondary-btn {
+      background: #f2ece5;
+      color: #624a3b;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+/* PREMIUM MENU CATALOGUE */
+
+.menu-admin-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 22px;
+}
+
+.premium-menu-card {
+    background: #fff;
+    border: 1px solid #eee6de;
+    border-radius: 15px;
+    overflow: hidden;
+    min-width: 0;
+    transition: .25s ease;
+}
+
+.premium-menu-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(36, 24, 18, .09);
+}
+
+.premium-menu-image {
+    height: 205px;
+    position: relative;
+    background: #eee8e0;
+    overflow: hidden;
+}
+
+.premium-menu-image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform .4s ease;
+}
+
+.premium-menu-card:hover .premium-menu-image img {
+    transform: scale(1.04);
+}
+
+.menu-status {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    background: white;
+}
+
+.menu-status.is-available {
+    color: #367653;
+}
+
+.menu-status.is-soldout {
+    color: #b64d47;
+}
+
+.premium-menu-content {
+    padding: 20px;
+}
+
+.menu-category {
+    color: #a36b48;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.premium-menu-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: #2b1c14;
+    margin: 0 0 9px;
+    line-height: 1.35;
+}
+
+.menu-description {
+    font-size: 12px;
+    color: #8c8178;
+    line-height: 1.7;
+    min-height: 42px;
+    margin: 0;
+}
+
+.menu-card-bottom {
+    border-top: 1px solid #f0ebe5;
+    margin-top: 17px;
+    padding-top: 15px;
+}
+
+.menu-price {
+    font-size: 21px;
+    color: #8f5838;
+    font-family: 'Playfair Display', serif;
+}
+
+.premium-menu-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 17px;
+}
+
+.premium-menu-actions button {
+    flex: 1 1 auto;
+    padding: 9px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.menu-edit-btn {
+    background: #2b1c14;
+    border: 1px solid #2b1c14;
+    color: white;
+}
+
+.menu-edit-btn:hover {
+    background: #9b6848;
+}
+
+.menu-toggle-btn {
+    background: #f6f1eb;
+    border: 1px solid #e9ddd1;
+    color: #70513c;
+}
+
+.menu-delete-btn {
+    background: white;
+    border: 1px solid #ead3d0;
+    color: #b34e48;
+}
+
+.menu-delete-btn:hover {
+    background: #fbefed;
+}
+
+.menu-empty {
+    grid-column: 1 / -1;
+    padding: 45px 20px;
+    text-align: center;
+    background: #faf8f5;
+    border: 1px dashed #d9cbbd;
+    border-radius: 12px;
+    color: #76685e;
+}
+
+.menu-empty h3 {
+    font-family: 'Playfair Display', serif;
+    color: #2b1c14;
+}
+
+.menu-empty p {
+    font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+    .menu-admin-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .menu-admin-list {
+        grid-template-columns: 1fr;
+    }
+
+    .premium-menu-image {
+        height: 220px;
+    }
+}
+
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .filter-bar button,
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: #fcfaf7;
+      color: #76685e;
+      padding: 9px 14px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .filter-bar button.active,
+    .filter-btn.active {
+      background: var(--espresso);
+      border-color: var(--espresso);
+      color: white;
+    }
+
+    #ordersList {
+      display: grid;
+      gap: 14px;
+    }
+
+    #ordersList > * {
+      min-width: 0;
+    }
+
+    #logoutBtn {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,.2);
+      color: #f0d7c3;
+      background: transparent;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    #logoutBtn:hover {
+      background: #493126;
+    }
+
+    #loginPanel {
+      max-width: 430px;
+      margin: 80px auto;
+      background: white;
+      border-radius: 16px;
+      padding: 35px;
+      box-shadow: 0 12px 40px rgba(40,25,15,.08);
+      border: 1px solid var(--border);
+    }
+
+    #loginPanel h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 27px;
+      margin-top: 0;
+    }
+
+    #loginForm {
+      display: grid;
+      gap: 15px;
+    }
+
+    #loginForm input {
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 100%;
+    }
+
+   
+
+    #menuMessage,
+    #loginError {
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    .sales-date-wrap {
+      width: 170px;
+    }
+    .report-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.report-controls select,
+.report-controls input {
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 12px;
+}
+
+#customDateWrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+#customDateWrap label {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+#reportYearWrap[hidden],
+#customDateWrap[hidden],
+.stats-popup[hidden] {
+    display: none !important;
+}
+
+.clickable-stat {
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.clickable-stat:hover {
+    transform: translateY(-5px);
+    border-color: var(--copper);
+    box-shadow: 0 10px 25px rgba(36, 24, 18, .10);
+}
+
+.clickable-stat:focus-visible {
+    outline: 2px solid var(--copper);
+    outline-offset: 3px;
+}
+
+    @media (max-width: 1100px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .main-content {
+        padding: 28px 24px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .manager-layout {
+        display: block;
+      }
+
+      .sidebar {
+        width: 100%;
+        padding: 18px;
+      }
+
+      .brand {
+        padding-bottom: 15px;
+      }
+
+      .nav-label,
+      .nav-item {
+        display: none;
+      }
+
+      .sidebar-bottom {
+        margin-top: 15px;
+        padding-top: 0;
+      }
+
+      .main-content {
+        padding: 22px 15px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .topbar h1 {
+        font-size: 25px;
+      }
+
+      .stats-grid,
+      .form-grid,
+      .menu-admin-list {
+        grid-template-columns: 1fr;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .sales-date-wrap {
+        width: 100%;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+    }
+    .nav-item {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+section[id] {
+  scroll-margin-top: 25px;
+}
+  </style>
+</head>
+
+<body>
+
+  <div id="loginPanel">
+    <h2>Welcome Back</h2>
+    <p style="color:#91877f;font-size:13px;margin-bottom:25px;">
+      Sign in to manage The Daily Grind
+    </p>
+
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email address" required>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <button type="submit" class="primary-btn">Sign In</button>
+    </form>
+
+    <p id="loginError"></p>
+  </div>
+
+  <div id="managerDashboard">
+    <div class="manager-layout">
+
+      <aside class="sidebar">
+        <div class="brand">
+          <h2>The Daily Grind</h2>
+          <p>COFFEE • FOOD • MOMENTS</p>
+        </div>
+
+        <div class="nav-label">Workspace</div>
+
+<a href="#top" class="nav-item active">▦ &nbsp; Dashboard</a>
+<a href="#daily-performance" class="nav-item">◈ &nbsp; Sales Overview</a>
+<a href="#menu-management" class="nav-item">☕ &nbsp; Menu Management</a>
+<a href="#order-management" class="nav-item">▤ &nbsp; Orders</a>
+
+        <div class="sidebar-bottom">
+          <button id="logoutBtn">↪ &nbsp; Sign Out</button>
+        </div>
+      </aside>
+
+    <main class="main-content" id="top">
+
+        <header class="topbar">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Here's what's happening at your café today.</p>
+          </div>
+          <div class="admin-tag">● Manager Panel</div>
+        </header>
+
+        <section id="daily-performance">
+          <div class="section-heading">
+            <div>
+              <h2>Daily Performance</h2>
+              <p>Your café's performance at a glance</p>
+            </div>
+          <div class="report-controls">
+
+    <select id="reportPeriod">
+        <option value="today">Today</option>
+        <option value="month">This Month</option>
+        <option value="year">This Year</option>
+        <option value="selectYear">Select Year</option>
+        <option value="custom">Custom Date Range</option>
+    </select>
+
+    <div id="reportYearWrap" hidden>
+        <select id="reportYear"></select>
+    </div>
+
+    <div id="customDateWrap" hidden>
+        <label>From</label>
+        <input type="date" id="customStartDate">
+
+        <label>To</label>
+        <input type="date" id="customEndDate">
+    </div>
+
+</div>
+          </div>
+
+         
+<div class="stats-grid">
+
+    <div class="stat-card clickable-stat" data-stat="total" role="button" tabindex="0">
+        <div class="stat-label" id="totalOrdersLabel">Total Orders Today</div>
+        <div class="stat-value" id="todayOrders">0</div>
+        <div class="stat-note">Click to view all orders</div>
+    </div>
+
+    <div class="stat-card clickable-stat" data-stat="completed" role="button" tabindex="0">
+        <div class="stat-label" id="completedOrdersLabel">Completed Orders</div>
+        <div class="stat-value" id="todayCompleted">0</div>
+        <div class="stat-note">Click to view completed orders</div>
+    </div>
+
+    <div class="stat-card clickable-stat" data-stat="revenue" role="button" tabindex="0">
+        <div class="stat-label" id="revenueLabel">Today's Revenue</div>
+        <div class="stat-value" id="todayRevenue">₹0</div>
+        <div class="stat-note">Click to view revenue details</div>
+    </div>
+
+    <div class="stat-card clickable-stat" data-stat="pending" role="button" tabindex="0">
+        <div class="stat-label" id="pendingOrdersLabel">Pending Orders</div>
+        <div class="stat-value" id="pendingCount">0</div>
+        <div class="stat-note">Click to view pending orders</div>
+    </div>
+
+</div>
+
+        </section>
+
+       <section id="menu-management">
+          <div class="section-heading">
+            <div>
+              <h2>Order Overview</h2>
+              <p>Track the current kitchen workflow</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Active Orders</div>
+              <div class="stat-value" id="activeCount">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Ready to Serve</div>
+              <div class="stat-value" id="readyCount">0</div>
+            </div>
+          </div>
+        </section>
+
+       <section id="order-management">
+          <div class="section-heading">
+            <div>
+              <h2>Menu Management</h2>
+              <p>Manage your café's food and beverage collection</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Add / Edit Product</h3>
+
+            <form id="menuForm">
+              <input type="hidden" id="productId">
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="productName">Product Name</label>
+                  <input type="text" id="productName" placeholder="Enter product name" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="productCategory">Category</label>
+                  <select id="productCategory" required>
+                    <option value="">Select category</option>
+                    <option value="Coffee">Coffee</option>
+                    <option value="Food">Food</option>
+                    <option value="Desserts">Desserts</option>
+                    <option value="Drinks">Drinks</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="productPrice">Price (₹)</label>
+                  <input type="number" id="productPrice" min="1" placeholder="Enter price" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="productImage">Image URL</label>
+                  <input type="url" id="productImage" placeholder="Paste image URL" required>
+                </div>
+
+                <div class="form-group full">
+                  <label for="productDescription">Description</label>
+                  <textarea id="productDescription" placeholder="Describe your product"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="productAvailable">Availability</label>
+                  <select id="productAvailable">
+                    <option value="true">Available</option>
+                    <option value="false">Sold Out</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
+                <button type="submit" class="primary-btn" id="saveProductBtn">Add Product</button>
+                <button type="button" class="secondary-btn" id="cancelEditBtn">Cancel</button>
+              </div>
+
+              <p id="menuMessage"></p>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Your Menu Items</h3>
+            <div id="menuAdminList" class="menu-admin-list"></div>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-heading">
+            <div>
+              <h2>Order Management</h2>
+              <p>Review orders and update their progress</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="filter-bar">
+              <button class="active" data-filter="all">All Orders</button>
+              <button data-filter="awaiting_payment_verification">Payment Pending</button>
+              <button data-filter="accepted">Accepted</button>
+              <button data-filter="preparing">Preparing</button>
+              <button data-filter="ready">Ready</button>
+              <button data-filter="served">Served</button>
+              <button data-filter="rejected">Rejected</button>
+            </div>
+
+            <div id="ordersList"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+<!-- Daily Statistics Details Popup -->
+<div id="statsPopup" class="stats-popup" hidden>
+    <div class="stats-popup-content">
+
+        <div class="stats-popup-header">
+            <div>
+                <h2 id="statsPopupTitle">Order Details</h2>
+                <p id="statsPopupSubtitle">Today's details</p>
+            </div>
+
+            <button id="closeStatsPopup" class="close-stats-btn">
+                ✕ Back
+            </button>
+        </div>
+
+        <div id="statsPopupSummary"></div>
+
+        <div id="statsPopupOrders"></div>
+
+    </div>
+</div>
+
+  <script type="module" src="manager.js"></script>
+
+</body>
+</html>
