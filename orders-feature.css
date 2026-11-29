@@ -1,0 +1,24 @@
+/* Styles for the Your Orders feature */
+.customer-order-card {
+  background: #fff;
+  border: 1px solid rgba(40, 32, 24, .12);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 14px;
+  color: #282018;
+}
+.order-status-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 11px;
+  background: #f4eadc;
+  color: #76502f;
+  font-size: .78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+#customerOrdersList hr {
+  border-color: rgba(40, 32, 24, .12);
+  opacity: 1;
+}
