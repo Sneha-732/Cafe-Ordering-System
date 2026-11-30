@@ -5,12 +5,12 @@ import {
     getFirestore,
     collection,
     addDoc,
+    setDoc,
     serverTimestamp,
     doc,
     onSnapshot,
     query,
-    where,
-    orderBy
+    where
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import {
@@ -68,6 +68,11 @@ const statusLabel = status => ({
     rejected: "Rejected"
 }[status] || String(status || "Status unavailable").replaceAll("_", " "));
 
+const getReviewStars = rating => {
+    const value = Math.max(0, Math.min(5, Number(rating) || 0));
+    return "★".repeat(value) + "☆".repeat(5 - value);
+};
+
 // ==========================================
 // CART VARIABLES
 // ==========================================
@@ -107,7 +112,6 @@ function subscribeToCustomerOrders(user) {
         customerQuery,
         snapshot => {
 
-            // Detect newly rejected orders
             if (previousOrderStatuses !== null) {
                 snapshot.docChanges().forEach(change => {
                     const order = change.doc.data();
@@ -123,7 +127,6 @@ function subscribeToCustomerOrders(user) {
                 });
             }
 
-            // Save latest statuses
             previousOrderStatuses = new Map(
                 snapshot.docs.map(orderDoc => [
                     orderDoc.id,
@@ -131,7 +134,6 @@ function subscribeToCustomerOrders(user) {
                 ])
             );
 
-            // Hide rejected orders from customer history
             customerOrders = snapshot.docs
                 .map(orderDoc => ({
                     id: orderDoc.id,
@@ -139,7 +141,6 @@ function subscribeToCustomerOrders(user) {
                 }))
                 .filter(order => order.orderStatus !== "rejected");
 
-            // Newest orders first
             customerOrders.sort((a, b) => {
                 const dateA = a.createdAt?.toMillis
                     ? a.createdAt.toMillis()
@@ -153,7 +154,6 @@ function subscribeToCustomerOrders(user) {
             });
 
             renderCustomerOrders();
-
         },
         error => {
             console.error("Could not load customer orders:", error);
@@ -203,9 +203,7 @@ function renderCustomerOrders() {
 
                 <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
                     <div>
-                        <strong>
-                            Order ${escapeHtml(order.id.slice(0, 8))}
-                        </strong>
+                        <strong>Order ${escapeHtml(order.id.slice(0, 8))}</strong>
 
                         <div class="small muted">
                             Reference: ${escapeHtml(order.id)}
@@ -223,9 +221,7 @@ function renderCustomerOrders() {
 
                 <hr>
 
-                <div class="small fw-semibold mb-2">
-                    Items ordered
-                </div>
+                <div class="small fw-semibold mb-2">Items ordered</div>
 
                 ${items.map(item => `
                     <div class="d-flex justify-content-between gap-3 small mb-2">
@@ -233,9 +229,7 @@ function renderCustomerOrders() {
                             ${escapeHtml(item.quantity)} × ${escapeHtml(item.name)}
                         </span>
 
-                        <strong>
-                            ${money(Number(item.lineTotal) || 0)}
-                        </strong>
+                        <strong>${money(Number(item.lineTotal) || 0)}</strong>
                     </div>
                 `).join("") || '<p class="small muted">No item details available.</p>'}
 
@@ -250,6 +244,16 @@ function renderCustomerOrders() {
                         ? "Verified"
                         : "Awaiting verification")}
                 </div>
+
+                ${order.orderStatus === "served" &&
+                  order.paymentStatus === "verified" ? `
+                    <button
+                        type="button"
+                        class="btn btn-outline-dark btn-sm mt-3"
+                        data-review-order="${escapeHtml(order.id)}">
+                        ★ Write a Review
+                    </button>
+                ` : ""}
 
             </article>
         `;
@@ -370,9 +374,7 @@ async function handleCustomerAuthSubmit(event) {
 // ==========================================
 
 $("navCafeName").textContent = cafeSettings.cafeName.toUpperCase();
-
 document.title = cafeSettings.cafeName + " | Cafe";
-
 $("year").textContent = new Date().getFullYear();
 
 // ==========================================
@@ -425,18 +427,15 @@ function subscribeToMenu() {
         collection(db, "menu"),
 
         snapshot => {
-            // Get all products from Firestore
             products = snapshot.docs.map(productDoc => ({
                 id: productDoc.id,
                 ...productDoc.data()
             }));
 
-            // Show only available products to customers
             products = products.filter(
                 product => product.available === true
             );
 
-            // Remove unavailable products from the cart
             Object.keys(cart).forEach(id => {
                 if (!products.some(product => product.id === id)) {
                     delete cart[id];
@@ -444,6 +443,7 @@ function subscribeToMenu() {
             });
 
             renderMenu();
+            renderTopRatedProducts();
             renderCart();
         },
 
@@ -453,6 +453,14 @@ function subscribeToMenu() {
             $("menuGrid").innerHTML = `
                 <div class="col-12 text-center text-danger py-4">
                     Could not load menu. Please refresh the page.
+                </div>
+            `;
+
+            $("topRatedGrid").innerHTML = `
+                <div class="col-12">
+                    <div class="top-rated-empty">
+                        Could not load top rated products.
+                    </div>
                 </div>
             `;
         }
@@ -480,7 +488,6 @@ function renderMenu() {
 
     $("menuGrid").innerHTML = list.map(product => `
         <div class="col-sm-6 col-lg-3">
-
             <article class="food-card">
 
                 <img
@@ -491,7 +498,6 @@ function renderMenu() {
                 >
 
                 <div class="food-info">
-
                     <span class="food-category">
                         ${escapeHtml(product.category)}
                     </span>
@@ -505,26 +511,144 @@ function renderMenu() {
                     </p>
 
                     <div class="d-flex justify-content-between align-items-center">
-
                         <span class="food-price">
                             ${money(Number(product.price) || 0)}
                         </span>
 
                         <button
                             class="add-btn"
-                            data-add="${escapeHtml(product.id)}"
-                        >
+                            data-add="${escapeHtml(product.id)}">
                             ${cart[product.id] ? "Added ✓" : "Add +"}
                         </button>
-
                     </div>
-
                 </div>
-
             </article>
-
         </div>
     `).join("");
+}
+
+// ==========================================
+// TOP RATED PRODUCTS
+// ==========================================
+
+let approvedProductReviews = [];
+let publicReviewsUnsubscribe = null;
+
+function renderTopRatedProducts() {
+    const container = $("topRatedGrid");
+
+    if (!container) return;
+
+    if (!products.length) {
+        container.innerHTML = `
+            <div class="col-12">
+                <div class="top-rated-empty">
+                    No products are currently available.
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    const productRatings = products.map(product => {
+        const reviews = approvedProductReviews.filter(review =>
+            review.productId === product.id
+        );
+
+        const average = reviews.length
+            ? reviews.reduce(
+                (sum, review) => sum + Number(review.rating || 0),
+                0
+            ) / reviews.length
+            : 0;
+
+        return {
+            product,
+            reviews,
+            average
+        };
+    });
+
+    const topRated = productRatings
+        .filter(item =>
+            item.reviews.length > 0 &&
+            item.average >= 4
+        )
+        .sort((a, b) =>
+            b.average - a.average ||
+            b.reviews.length - a.reviews.length
+        );
+
+    if (!topRated.length) {
+        container.innerHTML = `
+            <div class="col-12">
+                <div class="top-rated-empty">
+                    Top rated products will appear here once customers submit reviews
+                    and the manager approves them.
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = topRated.map(({ product, reviews, average }) => {
+        const comments = [...reviews]
+            .sort((a, b) => {
+                const dateA = a.createdAt?.toMillis?.() || 0;
+                const dateB = b.createdAt?.toMillis?.() || 0;
+                return dateB - dateA;
+            })
+            .filter(review => String(review.reviewText || "").trim())
+            .slice(0, 2);
+
+        return `
+            <div class="col-sm-6 col-lg-4">
+                <article class="top-rated-card">
+
+                    <img
+                        class="top-rated-image"
+                        src="${escapeHtml(product.img || "")}"
+                        alt="${escapeHtml(product.name)}"
+                        loading="lazy"
+                    >
+
+                    <div class="top-rated-content">
+
+                        <span class="top-rated-category">
+                            ${escapeHtml(product.category || "")}
+                        </span>
+
+                        <h4 class="top-rated-name">
+                            ${escapeHtml(product.name)}
+                        </h4>
+
+                        <div class="top-rated-rating">
+                            ${getReviewStars(Math.round(average))}
+                            <strong>${average.toFixed(1)} / 5</strong>
+                        </div>
+
+                        <div class="top-rated-count">
+                            Based on ${reviews.length}
+                            ${reviews.length === 1 ? "review" : "reviews"}
+                        </div>
+
+                        ${comments.length ? `
+                            <div class="top-rated-comments">
+                                ${comments.map(review => `
+                                    <p class="top-rated-comment">
+                                        “${escapeHtml(review.reviewText)}”
+                                        <br>
+                                        <strong>— ${escapeHtml(review.customerName || "Customer")}</strong>
+                                    </p>
+                                `).join("")}
+                            </div>
+                        ` : ""}
+
+                    </div>
+                </article>
+            </div>
+        `;
+    }).join("");
 }
 
 // ==========================================
@@ -553,7 +677,6 @@ function renderCart() {
                     <div class="cart-line">
                         <div>
                             <strong>Product unavailable</strong>
-
                             <div class="small text-danger">
                                 This item is no longer available.
                             </div>
@@ -567,42 +690,25 @@ function renderCart() {
             }
 
             const itemTotal = Number(product.price) * quantity;
-
             total += itemTotal;
 
             return `
                 <div class="cart-line">
-
                     <div>
-                        <strong>
-                            ${escapeHtml(product.name)}
-                        </strong>
+                        <strong>${escapeHtml(product.name)}</strong>
 
                         <div class="small muted">
                             ${money(product.price)} each
                         </div>
 
                         <div class="qty-control mt-2">
-
-                            <button data-minus="${escapeHtml(id)}">
-                                −
-                            </button>
-
-                            <span class="mx-2">
-                                ${quantity}
-                            </span>
-
-                            <button data-plus="${escapeHtml(id)}">
-                                +
-                            </button>
-
+                            <button data-minus="${escapeHtml(id)}">−</button>
+                            <span class="mx-2">${quantity}</span>
+                            <button data-plus="${escapeHtml(id)}">+</button>
                         </div>
                     </div>
 
-                    <strong>
-                        ${money(itemTotal)}
-                    </strong>
-
+                    <strong>${money(itemTotal)}</strong>
                 </div>
             `;
         }).join("")
@@ -628,7 +734,6 @@ $("menuGrid").addEventListener("click", event => {
     if (!button) return;
 
     const id = button.dataset.add;
-
     const product = products.find(p => p.id === id);
 
     if (!product || product.available !== true) {
@@ -749,7 +854,6 @@ $("checkoutBtn").onclick = () => {
         ).show();
 
         toast("Please sign in or create an account before placing an order.");
-
         return;
     }
 
@@ -761,7 +865,6 @@ $("checkoutBtn").onclick = () => {
         return toast("Please add items first.");
     }
 
-    // Check whether any cart item is unavailable
     const unavailableItem = cartEntries.some(([id]) =>
         !products.some(product =>
             product.id === id && product.available === true
@@ -799,7 +902,6 @@ $("checkoutBtn").onclick = () => {
     };
 
     $("payAmount").textContent = money(pendingOrder.total);
-
     $("upiId").textContent = cafeSettings.upiId;
 
     bootstrap.Offcanvas.getOrCreateInstance(
@@ -818,9 +920,7 @@ $("checkoutBtn").onclick = () => {
 $("copyUpi").onclick = async () => {
     try {
         await navigator.clipboard.writeText(cafeSettings.upiId);
-
         toast("UPI ID copied");
-
     } catch {
         toast("Copy the UPI ID manually");
     }
@@ -844,7 +944,6 @@ $("placeOrderBtn").onclick = async () => {
         `;
 
         $("customerName").focus();
-
         return;
     }
 
@@ -864,7 +963,6 @@ $("placeOrderBtn").onclick = async () => {
             );
         }
 
-        // Check product availability again before order placement
         const unavailableItem = pendingOrder.items.some(item =>
             !products.some(product =>
                 product.id === item.id &&
@@ -878,7 +976,6 @@ $("placeOrderBtn").onclick = async () => {
             );
         }
 
-        // Save customer order in Firestore
         const payload = {
             customerId: user.uid,
             tableNumber: pendingOrder.table,
@@ -899,21 +996,15 @@ $("placeOrderBtn").onclick = async () => {
 
         $("orderFeedback").innerHTML = `
             <div class="alert alert-success mb-0">
-
                 <strong>Order request sent.</strong><br>
-
                 Your order reference:
                 <code>${escapeHtml(ref.id)}</code><br>
-
                 The cafe will verify payment and update your order.
-
                 Keep this reference.
-
             </div>
         `;
 
         cart = {};
-
         renderCart();
         renderMenu();
 
@@ -931,17 +1022,303 @@ $("placeOrderBtn").onclick = async () => {
         `;
 
         btn.disabled = false;
-
         btn.textContent = "I have paid — place order";
     }
 };
+
+// ==========================================
+// CUSTOMER REVIEW SYSTEM
+// ==========================================
+
+let selectedReviewOrderId = null;
+
+const reviewModal = $("customerReviewModal");
+
+// Open review form from eligible customer orders
+$("customerOrdersList").addEventListener("click", event => {
+    const button = event.target.closest("[data-review-order]");
+
+    if (!button) return;
+
+    selectedReviewOrderId = button.dataset.reviewOrder;
+
+    const order = customerOrders.find(
+        item => item.id === selectedReviewOrderId
+    );
+
+    if (!order) return;
+
+    const productSelect = $("reviewProductSelect");
+    const orderItems = Array.isArray(order.items) ? order.items : [];
+
+    productSelect.innerHTML = `
+        <option value="">Select a product</option>
+        ${orderItems.map(item => `
+            <option
+                value="${escapeHtml(item.id)}"
+                data-product-name="${escapeHtml(item.name)}">
+                ${escapeHtml(item.name)}
+            </option>
+        `).join("")}
+    `;
+
+    $("customerReviewForm").reset();
+    $("reviewFeedback").textContent = "";
+    $("reviewFeedback").className = "small mt-3";
+
+    bootstrap.Modal.getOrCreateInstance(reviewModal).show();
+});
+
+// Submit product-specific customer review
+$("customerReviewForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const user = auth.currentUser;
+
+    if (!user) {
+        $("reviewFeedback").textContent =
+            "Please sign in before submitting a review.";
+        return;
+    }
+
+    const order = customerOrders.find(
+        item => item.id === selectedReviewOrderId
+    );
+
+    if (
+        !order ||
+        order.orderStatus !== "served" ||
+        order.paymentStatus !== "verified"
+    ) {
+        $("reviewFeedback").textContent =
+            "Only served and verified orders can be reviewed.";
+        return;
+    }
+
+    const productId = $("reviewProductSelect").value;
+
+    const selectedOption =
+        $("reviewProductSelect").selectedOptions[0];
+
+    const productName =
+        selectedOption?.dataset.productName || "";
+
+    const orderedProduct = (order.items || []).find(item =>
+        item.id === productId
+    );
+
+    if (!productId || !orderedProduct) {
+        $("reviewFeedback").textContent =
+            "Please select a product from your order.";
+        return;
+    }
+
+    const rating = Number(
+        document.querySelector(
+            'input[name="reviewRating"]:checked'
+        )?.value
+    );
+
+    const reviewText = $("reviewText").value.trim();
+
+    if (!rating || rating < 1 || rating > 5) {
+        $("reviewFeedback").textContent =
+            "Please select a star rating.";
+        return;
+    }
+
+    if (reviewText.length < 3 || reviewText.length > 1000) {
+        $("reviewFeedback").textContent =
+            "Your review must contain 3 to 1000 characters.";
+        return;
+    }
+
+    const button = $("submitReviewBtn");
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+        // One review per product per order.
+        // The deterministic document ID prevents duplicate submissions.
+        const reviewId = `${selectedReviewOrderId}_${productId}`;
+
+        await setDoc(
+            doc(db, "reviews", reviewId),
+            {
+                customerId: user.uid,
+                customerName: order.customerName,
+                productId: productId,
+                productName: productName,
+                rating: rating,
+                reviewText: reviewText,
+                orderId: selectedReviewOrderId,
+                status: "pending",
+                createdAt: serverTimestamp()
+            }
+        );
+
+        $("reviewFeedback").textContent =
+            "Thank you! Your review has been submitted for approval.";
+
+        $("reviewFeedback").className =
+            "small mt-3 text-success";
+
+        $("customerReviewForm").reset();
+
+        setTimeout(() => {
+            bootstrap.Modal.getOrCreateInstance(reviewModal).hide();
+            toast("Thank you! Your review is waiting for approval.");
+        }, 1200);
+
+    } catch (error) {
+        console.error("Review submission error:", error);
+
+        $("reviewFeedback").textContent =
+            error.code === "permission-denied"
+                ? "A review may already exist for this product in this order, or the order is not eligible."
+                : "Could not submit your review. Please try again.";
+
+        $("reviewFeedback").className =
+            "small mt-3 text-danger";
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Submit Review";
+    }
+});
+
+// ==========================================
+// DISPLAY APPROVED REVIEWS
+// ==========================================
+
+function subscribeToPublicReviews() {
+
+    if (publicReviewsUnsubscribe) {
+        publicReviewsUnsubscribe();
+    }
+
+    const approvedReviewsQuery = query(
+        collection(db, "reviews"),
+        where("status", "==", "approved")
+    );
+
+    publicReviewsUnsubscribe = onSnapshot(
+        approvedReviewsQuery,
+
+        snapshot => {
+            const reviews = snapshot.docs.map(reviewDoc => ({
+                id: reviewDoc.id,
+                ...reviewDoc.data()
+            }));
+
+            reviews.sort((a, b) => {
+                const dateA = a.createdAt?.toMillis?.() || 0;
+                const dateB = b.createdAt?.toMillis?.() || 0;
+                return dateB - dateA;
+            });
+
+            // Only product-linked approved reviews are used for product ratings.
+            approvedProductReviews = reviews.filter(review =>
+                typeof review.productId === "string" &&
+                review.productId.trim() !== ""
+            );
+
+            renderTopRatedProducts();
+            renderPublicReviews(reviews);
+        },
+
+        error => {
+            console.error("Review loading error:", error);
+
+            $("publicReviewsGrid").innerHTML = `
+                <div class="col-12 text-center text-danger">
+                    Could not load reviews.
+                </div>
+            `;
+
+            $("topRatedGrid").innerHTML = `
+                <div class="col-12">
+                    <div class="top-rated-empty">
+                        Could not load top rated products.
+                    </div>
+                </div>
+            `;
+        }
+    );
+}
+
+function renderPublicReviews(reviews) {
+    const container = $("publicReviewsGrid");
+
+    if (!reviews.length) {
+        $("averageRating").textContent = "— / 5";
+        $("totalReviews").textContent = "No reviews yet";
+
+        container.innerHTML = `
+            <div class="col-12">
+                <div class="empty-state">
+                    No approved reviews yet. Be the first to share your experience!
+                </div>
+            </div>
+        `;
+
+        return;
+    }
+
+    const average = reviews.reduce(
+        (sum, review) => sum + Number(review.rating || 0),
+        0
+    ) / reviews.length;
+
+    $("averageRating").textContent =
+        average.toFixed(1) + " / 5";
+
+    $("totalReviews").textContent =
+        reviews.length + (reviews.length === 1 ? " review" : " reviews");
+
+    container.innerHTML = reviews.map(review => {
+        const date = review.createdAt?.toDate
+            ? review.createdAt.toDate().toLocaleDateString("en-IN")
+            : "";
+
+        return `
+            <div class="col-md-6 col-lg-4">
+                <article class="public-review-card">
+
+                    ${review.productName ? `
+                        <div class="small fw-semibold mb-2">
+                            ${escapeHtml(review.productName)}
+                        </div>
+                    ` : ""}
+
+                    <div class="public-review-stars">
+                        ${getReviewStars(Number(review.rating) || 0)}
+                    </div>
+
+                    <p class="public-review-text">
+                        "${escapeHtml(review.reviewText)}"
+                    </p>
+
+                    <div class="public-review-name">
+                        ${escapeHtml(review.customerName)}
+                    </div>
+
+                    <div class="small muted">
+                        ${escapeHtml(date)}
+                    </div>
+
+                </article>
+            </div>
+        `;
+    }).join("");
+}
 
 // ==========================================
 // INITIAL DISPLAY
 // ==========================================
 
 subscribeToMenu();
-
+subscribeToPublicReviews();
 renderCart();
-
 renderCustomerAuth();
