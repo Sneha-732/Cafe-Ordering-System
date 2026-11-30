@@ -1,1124 +1,519 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Daily Grind | Manager Dashboard</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171512">
+  <title>The Daily Grind | Cafe</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orders-feature.css">
 
   <style>
-    :root {
-      --espresso: #241812;
-      --espresso-light: #35251d;
-      --cream: #f6f2eb;
-      --paper: #ffffff;
-      --copper: #b97850;
-      --text: #29221d;
-      --muted: #91877f;
-      --border: #eee8e0;
-      --green: #398365;
-      --red: #bd5550;
+    /* TOP RATED PRODUCTS */
+    .top-rated-section {
+      margin: 28px 0 38px;
+      padding: 26px;
+      background: #f8f4ee;
+      border: 1px solid #eee5da;
+      border-radius: 16px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: var(--cream);
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-    }
-
-    button, input, select, textarea {
-      font: inherit;
-    }
-
-    .manager-layout {
-      min-height: 100vh;
+    .top-rated-heading {
       display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
     }
 
-  .sidebar {
-  width: 250px;
-  background: var(--espresso);
-  color: white;
-  padding: 30px 20px;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  align-self: flex-start;
-  overflow-y: auto;
-}
-
-    .brand {
-      padding: 5px 10px 35px;
-      border-bottom: 1px solid rgba(255,255,255,.12);
-    }
-
-    .brand h2 {
+    .top-rated-heading h3 {
       font-family: 'Playfair Display', serif;
       font-size: 25px;
+      color: #2b1c14;
       margin: 0;
-      color: #f4dfc8;
     }
 
-    .brand p {
-      font-size: 10px;
-      letter-spacing: 3px;
-      color: #c5a58c;
-      margin: 8px 0 0;
+    .top-rated-heading p {
+      color: #82776e;
+      font-size: 12px;
+      margin: 6px 0 0;
     }
 
-    .nav-label {
-      color: #9d8778;
+    .top-rated-card {
+      height: 100%;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid #eee7df;
+      border-radius: 13px;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .top-rated-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(40, 25, 15, .09);
+    }
+
+    .top-rated-image {
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+      display: block;
+      background: #eee8e0;
+    }
+
+    .top-rated-content {
+      padding: 17px;
+    }
+
+    .top-rated-category {
+      color: #a36b48;
       font-size: 10px;
-      letter-spacing: 2px;
-      margin: 30px 10px 14px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
       text-transform: uppercase;
     }
 
-    .nav-item {
-      padding: 13px 14px;
-      border-radius: 9px;
-      color: #d5c8bd;
+    .top-rated-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 19px;
+      color: #2b1c14;
+      margin: 7px 0;
+    }
+
+    .top-rated-rating {
+      color: #d69a35;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    .top-rated-rating strong {
+      color: #35251d;
+      letter-spacing: 0;
       font-size: 13px;
-      margin-bottom: 7px;
-      display: flex;
-      gap: 12px;
-      align-items: center;
+      margin-left: 5px;
     }
 
-    .nav-item.active {
-      background: #493126;
-      color: #f1c39e;
-    }
-
-    .sidebar-bottom {
-      margin-top: auto;
-      padding-top: 25px;
-    }
-
-   .main-content {
-  flex: 1;
-  min-width: 0;
-  padding: 35px 42px;
-  margin-left: 250px;
-}
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 32px;
-      gap: 15px;
-    }
-
-    .topbar h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 30px;
-      margin: 0;
-      font-weight: 600;
-    }
-
-    .topbar p {
-      color: var(--muted);
-      font-size: 13px;
-      margin: 7px 0 0;
-    }
-
-    .admin-tag {
-      background: #efe3d6;
-      color: #80543a;
-      padding: 10px 16px;
-      border-radius: 30px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .section-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 32px 0 17px;
-      gap: 15px;
-    }
-
-    .section-heading h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: 22px;
-      margin: 0;
-    }
-
-    .section-heading p {
-      color: var(--muted);
-      font-size: 12px;
-      margin: 5px 0 0;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .stat-card {
-      background: var(--paper);
-      padding: 23px;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      box-shadow: 0 4px 15px rgba(50,30,15,.035);
-    }
-
-    .stat-label {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .stat-value {
-      font-family: 'Playfair Display', serif;
-      font-size: 29px;
-      font-weight: 600;
-      margin-top: 12px;
-      color: var(--espresso);
-    }
-
-    .stat-note {
+    .top-rated-count {
+      color: #897e75;
       font-size: 11px;
-      color: var(--muted);
-      margin-top: 7px;
+      margin-top: 3px;
     }
 
-    .panel {
-      background: var(--paper);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 25px;
-      margin-bottom: 24px;
-      box-shadow: 0 4px 15px rgba(50,30,15,.035);
+    .top-rated-comments {
+      border-top: 1px solid #f0ebe5;
+      margin-top: 13px;
+      padding-top: 12px;
     }
 
-    .panel h3 {
-      font-family: 'Playfair Display', serif;
-      font-size: 20px;
-      margin: 0 0 20px;
+    .top-rated-comment {
+      color: #6e6259;
+      font-size: 11px;
+      line-height: 1.6;
+      margin: 0 0 9px;
+      overflow-wrap: anywhere;
     }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 17px;
+    .top-rated-comment:last-child {
+      margin-bottom: 0;
     }
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .top-rated-comment strong {
+      color: #35251d;
     }
 
-    .form-group.full {
-      grid-column: 1 / -1;
-    }
-
-    .form-group label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #66584e;
-    }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea,
-    #salesDate {
+    .top-rated-empty {
       width: 100%;
-      padding: 12px 13px;
-      border: 1px solid var(--border);
-      background: #fcfaf7;
+      padding: 22px;
+      text-align: center;
+      color: #82776e;
+      font-size: 13px;
+      background: #fff;
+      border: 1px dashed #dfd2c5;
+      border-radius: 12px;
+    }
+
+    #reviewProductSelect {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #e8dfd5;
       border-radius: 8px;
-      outline: none;
-      color: var(--text);
+      background: #fff;
+      color: #29221d;
       font-size: 13px;
     }
 
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus,
-    #salesDate:focus {
-      border-color: var(--copper);
-    }
-
-    .form-group textarea {
-      min-height: 85px;
-      resize: vertical;
-    }
-
-    .primary-btn {
-      background: var(--espresso);
-      color: white;
-      border: none;
-      padding: 12px 20px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      transition: .2s;
-    }
-
-    .primary-btn:hover {
-      background: var(--copper);
-    }
-
-    .secondary-btn {
-      background: #f2ece5;
-      color: #624a3b;
-      border: none;
-      padding: 12px 18px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-/* PREMIUM MENU CATALOGUE */
-
-.menu-admin-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-    margin-top: 22px;
-}
-
-.premium-menu-card {
-    background: #fff;
-    border: 1px solid #eee6de;
-    border-radius: 15px;
-    overflow: hidden;
-    min-width: 0;
-    transition: .25s ease;
-}
-
-.premium-menu-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 30px rgba(36, 24, 18, .09);
-}
-
-.premium-menu-image {
-    height: 205px;
-    position: relative;
-    background: #eee8e0;
-    overflow: hidden;
-}
-
-.premium-menu-image img {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-    transition: transform .4s ease;
-}
-
-.premium-menu-card:hover .premium-menu-image img {
-    transform: scale(1.04);
-}
-
-.menu-status {
-    position: absolute;
-    top: 13px;
-    right: 13px;
-    padding: 7px 12px;
-    border-radius: 30px;
-    font-size: 10px;
-    font-weight: 700;
-    background: white;
-}
-
-.menu-status.is-available {
-    color: #367653;
-}
-
-.menu-status.is-soldout {
-    color: #b64d47;
-}
-
-.premium-menu-content {
-    padding: 20px;
-}
-
-.menu-category {
-    color: #a36b48;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    font-size: 10px;
-    font-weight: 700;
-    margin-bottom: 9px;
-}
-
-.premium-menu-content h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 20px;
-    color: #2b1c14;
-    margin: 0 0 9px;
-    line-height: 1.35;
-}
-
-.menu-description {
-    font-size: 12px;
-    color: #8c8178;
-    line-height: 1.7;
-    min-height: 42px;
-    margin: 0;
-}
-
-.menu-card-bottom {
-    border-top: 1px solid #f0ebe5;
-    margin-top: 17px;
-    padding-top: 15px;
-}
-
-.menu-price {
-    font-size: 21px;
-    color: #8f5838;
-    font-family: 'Playfair Display', serif;
-}
-
-.premium-menu-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 17px;
-}
-
-.premium-menu-actions button {
-    flex: 1 1 auto;
-    padding: 9px 10px;
-    border-radius: 7px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.menu-edit-btn {
-    background: #2b1c14;
-    border: 1px solid #2b1c14;
-    color: white;
-}
-
-.menu-edit-btn:hover {
-    background: #9b6848;
-}
-
-.menu-toggle-btn {
-    background: #f6f1eb;
-    border: 1px solid #e9ddd1;
-    color: #70513c;
-}
-
-.menu-delete-btn {
-    background: white;
-    border: 1px solid #ead3d0;
-    color: #b34e48;
-}
-
-.menu-delete-btn:hover {
-    background: #fbefed;
-}
-
-.menu-empty {
-    grid-column: 1 / -1;
-    padding: 45px 20px;
-    text-align: center;
-    background: #faf8f5;
-    border: 1px dashed #d9cbbd;
-    border-radius: 12px;
-    color: #76685e;
-}
-
-.menu-empty h3 {
-    font-family: 'Playfair Display', serif;
-    color: #2b1c14;
-}
-
-.menu-empty p {
-    font-size: 13px;
-}
-
-@media (max-width: 1100px) {
-    .menu-admin-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 650px) {
-    .menu-admin-list {
-        grid-template-columns: 1fr;
-    }
-
-    .premium-menu-image {
-        height: 220px;
-    }
-}
-
-
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-bottom: 20px;
-    }
-
-    .filter-bar button,
-    .filter-btn {
-      border: 1px solid var(--border);
-      background: #fcfaf7;
-      color: #76685e;
-      padding: 9px 14px;
-      border-radius: 30px;
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    .filter-bar button.active,
-    .filter-btn.active {
-      background: var(--espresso);
-      border-color: var(--espresso);
-      color: white;
-    }
-
-    #ordersList {
-      display: grid;
-      gap: 14px;
-    }
-
-    #ordersList > * {
-      min-width: 0;
-    }
-
-    #logoutBtn {
-      width: 100%;
-      border: 1px solid rgba(255,255,255,.2);
-      color: #f0d7c3;
-      background: transparent;
-      padding: 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-    }
-
-    #logoutBtn:hover {
-      background: #493126;
-    }
-
-    #loginPanel {
-      max-width: 430px;
-      margin: 80px auto;
-      background: white;
-      border-radius: 16px;
-      padding: 35px;
-      box-shadow: 0 12px 40px rgba(40,25,15,.08);
-      border: 1px solid var(--border);
-    }
-
-    #loginPanel h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: 27px;
-      margin-top: 0;
-    }
-
-    #loginForm {
-      display: grid;
-      gap: 15px;
-    }
-
-    #loginForm input {
-      padding: 13px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      width: 100%;
-    }
-
-   
-
-    #menuMessage,
-    #loginError {
-      font-size: 12px;
-      margin-top: 12px;
-    }
-
-    .sales-date-wrap {
-      width: 170px;
-    }
-    .report-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-}
-
-.report-controls select,
-.report-controls input {
-    padding: 11px 13px;
-    border: 1px solid var(--border);
-    background: white;
-    border-radius: 8px;
-    color: var(--text);
-    font-size: 12px;
-}
-
-#customDateWrap {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-}
-
-#customDateWrap label {
-    font-size: 12px;
-    color: var(--muted);
-}
-
-#reportYearWrap[hidden],
-#customDateWrap[hidden],
-.stats-popup[hidden] {
-    display: none !important;
-}
-
-.clickable-stat {
-    cursor: pointer;
-    transition: .25s ease;
-}
-
-.clickable-stat:hover {
-    transform: translateY(-5px);
-    border-color: var(--copper);
-    box-shadow: 0 10px 25px rgba(36, 24, 18, .10);
-}
-
-.clickable-stat:focus-visible {
-    outline: 2px solid var(--copper);
-    outline-offset: 3px;
-}
-
-    @media (max-width: 1100px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .main-content {
-        padding: 28px 24px;
-      }
-    }
-
-    @media (max-width: 700px) {
-    .brand {
-        padding-bottom: 15px;
-      }
-      .manager-layout {
-        display: block;
+    @media (max-width: 575px) {
+      .top-rated-section {
+        padding: 17px;
       }
 
-     .sidebar {
-  position: relative;
-  width: 100%;
-  height: auto;
-  padding: 18px;
-  overflow: visible;
-}
-
-.nav-label {
-  display: block;
-  margin: 18px 10px 10px;
-}
-
-.nav-item {
-  display: flex;
-}
-
-.main-content {
-  margin-left: 0;
-  padding: 22px 15px;
-}
-
-      .sidebar-bottom {
-        margin-top: 15px;
-        padding-top: 0;
-      }
-
-      .main-content {
-        padding: 22px 15px;
-      }
-
-      .topbar {
-        align-items: flex-start;
-      }
-
-      .topbar h1 {
-        font-size: 25px;
-      }
-
-      .stats-grid,
-      .form-grid,
-      .menu-admin-list {
-        grid-template-columns: 1fr;
-      }
-
-      .section-heading {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .sales-date-wrap {
-        width: 100%;
-      }
-
-      .panel {
-        padding: 18px;
+      .top-rated-heading h3 {
+        font-size: 22px;
       }
     }
- .sidebar {
-  width: 250px;
-  height: 100vh;
-  background: var(--espresso);
-  color: white;
-  padding: 30px 20px;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1000;
-  overflow-y: auto;
-}
-    .nav-item {
-  text-decoration: none;
-  cursor: pointer;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-section[id] {
-  scroll-margin-top: 25px;
-}
-
-/* REVIEW MANAGEMENT - ISOLATED STYLING */
-
-#review-management .review-stats-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-bottom: 22px;
-}
-
-#review-management #managerReviewsList {
-    display: grid;
-    gap: 15px;
-}
-
-#review-management .manager-review-card {
-    background: #fcfaf7;
-    border: 1px solid #eee8e0;
-    border-radius: 12px;
-    padding: 22px;
-}
-
-#review-management .manager-review-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 15px;
-    flex-wrap: wrap;
-}
-
-#review-management .manager-review-stars {
-    color: #d69a35;
-    font-size: 22px;
-    letter-spacing: 3px;
-    margin: 12px 0;
-}
-
-#review-management .manager-review-text {
-    color: #66584e;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-}
-
-#review-management .review-status {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 30px;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: capitalize;
-}
-
-#review-management .review-status.pending {
-    background: #fff0d8;
-    color: #98621d;
-}
-
-#review-management .review-status.approved {
-    background: #e2f3e9;
-    color: #32734e;
-}
-
-#review-management .review-status.rejected {
-    background: #fbe6e4;
-    color: #ae4943;
-}
-
-#review-management .review-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 9px;
-    margin-top: 17px;
-}
-
-#review-management .review-actions button {
-    border: 0;
-    padding: 9px 16px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-#review-management .approve-review-btn {
-    background: #32734e;
-    color: white;
-}
-
-#review-management .reject-review-btn {
-    background: #fbe6e4;
-    color: #ae4943;
-}
-
-#review-management .delete-review-btn {
-    background: #eee8e0;
-    color: #514338;
-}
-
-@media (max-width: 700px) {
-    #review-management .review-stats-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
   </style>
 </head>
 
 <body>
 
-  <div id="loginPanel">
-    <h2>Welcome Back</h2>
-    <p style="color:#91877f;font-size:13px;margin-bottom:25px;">
-      Sign in to manage The Daily Grind
-    </p>
+<nav class="navbar navbar-expand-lg navbar-dark site-nav sticky-top">
+  <div class="container">
+    <a class="navbar-brand brand" href="#">
+      <span class="brand-mark">D</span>
+      <span id="navCafeName">THE DAILY GRIND</span>
+    </a>
 
-    <form id="loginForm">
-      <input type="email" id="loginEmail" placeholder="Email address" required>
-      <input type="password" id="loginPassword" placeholder="Password" required>
-      <button type="submit" class="primary-btn">Sign In</button>
-    </form>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
 
-    <p id="loginError"></p>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <div class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+        <a class="nav-link" href="#menu">Menu</a>
+        <a class="nav-link" href="#story">Our cafe</a>
+        <a class="nav-link" href="#reviews">Reviews</a>
+        <button class="btn btn-outline-light btn-sm rounded-pill px-3" id="customerOrdersOpen">Order History</button>
+        <button class="btn btn-outline-light btn-sm rounded-pill px-3" id="cartOpen">
+          Your orders <span id="cartCount" class="cart-count">0</span>
+        </button>
+      </div>
+    </div>
   </div>
+</nav>
 
-  <div id="managerDashboard">
-    <div class="manager-layout">
+<header class="hero">
+  <div class="hero-shade"></div>
+  <div class="container hero-content">
+    <p class="eyebrow">GOOD COFFEE. GOOD FOOD. GOOD MOOD.</p>
+    <h1>A little pause.<br><em>A lot of flavour.</em></h1>
+    <p class="hero-copy">Freshly prepared favourites, thoughtful ingredients and your kind of cafe moment.</p>
+    <a class="btn btn-copper btn-lg rounded-pill px-4" href="#menu">
+      Explore the menu <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+  <div class="hero-note">MADE FRESH · SERVED WITH CARE</div>
+</header>
 
-      <aside class="sidebar">
-        <div class="brand">
-          <h2>The Daily Grind</h2>
-          <p>COFFEE • FOOD • MOMENTS</p>
-        </div>
-
-        <div class="nav-label">Workspace</div>
-
-<a href="#top" class="nav-item active">▦ &nbsp; Dashboard</a>
-<a href="#daily-performance" class="nav-item">◈ &nbsp; Sales Overview</a>
-<a href="#menu-management" class="nav-item">☕ &nbsp; Menu Management</a>
-<a href="#order-management" class="nav-item">▤ &nbsp; Orders</a>
-<a href="#review-management" class="nav-item">★ &nbsp; Reviews</a>
-
-        <div class="sidebar-bottom">
-          <button id="logoutBtn">↪ &nbsp; Sign Out</button>
-        </div>
-      </aside>
-
-    <main class="main-content" id="top">
-
-        <header class="topbar">
-          <div>
-            <h1>Dashboard</h1>
-            <p>Here's what's happening at your café today.</p>
-          </div>
-          <div class="admin-tag">● Manager Panel</div>
-        </header>
-
-        <section id="daily-performance">
-          <div class="section-heading">
-            <div>
-              <h2>Daily Performance</h2>
-              <p>Your café's performance at a glance</p>
-            </div>
-          <div class="report-controls">
-
-    <select id="reportPeriod">
-        <option value="today">Today</option>
-        <option value="month">This Month</option>
-        <option value="year">This Year</option>
-        <option value="selectYear">Select Year</option>
-        <option value="custom">Custom Date Range</option>
-    </select>
-
-    <div id="reportYearWrap" hidden>
-        <select id="reportYear"></select>
-    </div>
-
-    <div id="customDateWrap" hidden>
-        <label>From</label>
-        <input type="date" id="customStartDate">
-
-        <label>To</label>
-        <input type="date" id="customEndDate">
-    </div>
-
-</div>
-          </div>
-
-         
-<div class="stats-grid">
-
-    <div class="stat-card clickable-stat" data-stat="total" role="button" tabindex="0">
-        <div class="stat-label" id="totalOrdersLabel">Total Orders Today</div>
-        <div class="stat-value" id="todayOrders">0</div>
-        <div class="stat-note">Click to view all orders</div>
-    </div>
-
-    <div class="stat-card clickable-stat" data-stat="completed" role="button" tabindex="0">
-        <div class="stat-label" id="completedOrdersLabel">Completed Orders</div>
-        <div class="stat-value" id="todayCompleted">0</div>
-        <div class="stat-note">Click to view completed orders</div>
-    </div>
-
-    <div class="stat-card clickable-stat" data-stat="revenue" role="button" tabindex="0">
-        <div class="stat-label" id="revenueLabel">Today's Revenue</div>
-        <div class="stat-value" id="todayRevenue">₹0</div>
-        <div class="stat-note">Click to view revenue details</div>
-    </div>
-
-    <div class="stat-card clickable-stat" data-stat="pending" role="button" tabindex="0">
-        <div class="stat-label" id="pendingOrdersLabel">Pending Orders</div>
-        <div class="stat-value" id="pendingCount">0</div>
-        <div class="stat-note">Click to view pending orders</div>
-    </div>
-
-</div>
-
-        </section>
-
-       <section id="order-overview">
-          <div class="section-heading">
-            <div>
-              <h2>Order Overview</h2>
-              <p>Track the current kitchen workflow</p>
-            </div>
-          </div>
-
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-label">Active Orders</div>
-              <div class="stat-value" id="activeCount">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Ready to Serve</div>
-              <div class="stat-value" id="readyCount">0</div>
-            </div>
-          </div>
-        </section>
-
-       <section id="menu-management">
-          <div class="section-heading">
-            <div>
-              <h2>Menu Management</h2>
-              <p>Manage your café's food and beverage collection</p>
-            </div>
-          </div>
-
-          <div class="panel">
-            <h3>Add / Edit Product</h3>
-
-            <form id="menuForm">
-              <input type="hidden" id="productId">
-
-              <div class="form-grid">
-                <div class="form-group">
-                  <label for="productName">Product Name</label>
-                  <input type="text" id="productName" placeholder="Enter product name" required>
-                </div>
-
-                <div class="form-group">
-                  <label for="productCategory">Category</label>
-                  <select id="productCategory" required>
-                    <option value="">Select category</option>
-                    <option value="Coffee">Coffee</option>
-                    <option value="Food">Food</option>
-                    <option value="Desserts">Desserts</option>
-                    <option value="Drinks">Drinks</option>
-                  </select>
-                </div>
-
-                <div class="form-group">
-                  <label for="productPrice">Price (₹)</label>
-                  <input type="number" id="productPrice" min="1" placeholder="Enter price" required>
-                </div>
-
-                <div class="form-group">
-                  <label for="productImage">Image URL</label>
-                  <input type="url" id="productImage" placeholder="Paste image URL" required>
-                </div>
-
-                <div class="form-group full">
-                  <label for="productDescription">Description</label>
-                  <textarea id="productDescription" placeholder="Describe your product"></textarea>
-                </div>
-
-                <div class="form-group">
-                  <label for="productAvailable">Availability</label>
-                  <select id="productAvailable">
-                    <option value="true">Available</option>
-                    <option value="false">Sold Out</option>
-                  </select>
-                </div>
-              </div>
-
-              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
-                <button type="submit" class="primary-btn" id="saveProductBtn">Add Product</button>
-                <button type="button" class="secondary-btn" id="cancelEditBtn">Cancel</button>
-              </div>
-
-              <p id="menuMessage"></p>
-            </form>
-          </div>
-
-          <div class="panel">
-            <h3>Your Menu Items</h3>
-            <div id="menuAdminList" class="menu-admin-list"></div>
-          </div>
-        </section>
-
-        <section id="order-management">
-          <div class="section-heading">
-            <div>
-              <h2>Order Management</h2>
-              <p>Review orders and update their progress</p>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="filter-bar">
-              <button class="active" data-filter="all">All Orders</button>
-              <button data-filter="awaiting_payment_verification">Payment Pending</button>
-              <button data-filter="accepted">Accepted</button>
-              <button data-filter="preparing">Preparing</button>
-              <button data-filter="ready">Ready</button>
-              <button data-filter="served">Served</button>
-              <button data-filter="rejected">Rejected</button>
-            </div>
-
-            <div id="ordersList"></div>
-          </div>
-        </section>
-
-<!-- REVIEW MANAGEMENT -->
-<section id="review-management">
-
-    <div class="section-heading">
-        <div>
-            <h2>Review Management</h2>
-            <p>Read and manage customer feedback</p>
-        </div>
-    </div>
-
-    <div class="stats-grid review-stats-grid">
-
-        <div class="stat-card">
-            <div class="stat-label">Pending Reviews</div>
-            <div class="stat-value" id="pendingReviewsCount">0</div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-label">Approved Reviews</div>
-            <div class="stat-value" id="approvedReviewsCount">0</div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-label">Rejected Reviews</div>
-            <div class="stat-value" id="rejectedReviewsCount">0</div>
-        </div>
-
-    </div>
-
-    <div class="panel">
-        <h3>Customer Reviews</h3>
-
-        <div class="filter-bar" id="reviewFilterBar">
-            <button class="active" data-review-filter="all">All</button>
-            <button data-review-filter="pending">Pending</button>
-            <button data-review-filter="approved">Approved</button>
-            <button data-review-filter="rejected">Rejected</button>
-        </div>
-
-        <div id="managerReviewsList">
-            <div class="empty-state">Loading reviews...</div>
-        </div>
-    </div>
-
+<section class="intro-strip">
+  <div class="container d-flex flex-wrap justify-content-between gap-3">
+    <span>☕ Coffee worth slowing down for</span>
+    <span>✦ Freshly prepared to order</span>
+    <span>⌂ Scan your table QR to order</span>
+  </div>
 </section>
 
+<main>
 
-      </main>
+<section class="section-pad" id="menu">
+  <div class="container">
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow dark">A FEW HOUSE FAVOURITES</p>
+        <h2>Made for your <em>cravings.</em></h2>
+      </div>
+      <p class="muted section-side">Choose your favourites and we'll bring them to your table.</p>
+    </div>
+
+    <!-- TOP RATED PRODUCTS -->
+    <div class="top-rated-section" id="topRatedSection">
+      <div class="top-rated-heading">
+        <div>
+          <p class="eyebrow dark mb-2">CUSTOMER FAVOURITES</p>
+          <h3>Top Rated <em>Products.</em></h3>
+          <p>Our most loved items, based on approved customer reviews.</p>
+        </div>
+        <span class="small muted">★ Rated 4 stars and above</span>
+      </div>
+
+      <div class="row g-4" id="topRatedGrid">
+        <div class="col-12">
+          <div class="top-rated-empty">Loading top rated products...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORY FILTERS -->
+    <div class="menu-tabs" id="categoryTabs">
+      <button class="menu-tab active" data-category="All">All</button>
+      <button class="menu-tab" data-category="Coffee">Coffee</button>
+      <button class="menu-tab" data-category="Food">Food</button>
+      <button class="menu-tab" data-category="Desserts">Desserts</button>
+      <button class="menu-tab" data-category="Drinks">Drinks</button>
+    </div>
+
+    <div class="row g-4" id="menuGrid"></div>
+  </div>
+</section>
+
+<section class="story-section" id="story">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="story-image"></div>
+      </div>
+      <div class="col-lg-6">
+        <p class="eyebrow">THE CAFE FEELING</p>
+        <h2>Good things take<br><em>a little time.</em></h2>
+        <p class="story-copy">We believe the best cafe moments are simple: a familiar favourite, something new to try and a table where you can take your time.</p>
+        <p class="story-copy">Place your order from your table. Our team will take it from there.</p>
+        <a href="#menu" class="text-link">Find your favourite ↗</a>
+      </div>
     </div>
   </div>
+</section>
 
-<!-- Daily Statistics Details Popup -->
-<div id="statsPopup" class="stats-popup" hidden>
-    <div class="stats-popup-content">
-
-        <div class="stats-popup-header">
-            <div>
-                <h2 id="statsPopupTitle">Order Details</h2>
-                <p id="statsPopupSubtitle">Today's details</p>
-            </div>
-
-            <button id="closeStatsPopup" class="close-stats-btn">
-                ✕ Back
-            </button>
-        </div>
-
-        <div id="statsPopupSummary"></div>
-
-        <div id="statsPopupOrders"></div>
-
+<section class="section-pad" id="reviews">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow dark">KIND WORDS FROM OUR CUSTOMERS</p>
+        <h2>What people <em>say.</em></h2>
+      </div>
+      <div class="text-end">
+        <h3 id="averageRating">— / 5</h3>
+        <p class="muted mb-0" id="totalReviews">No reviews yet</p>
+      </div>
     </div>
+
+    <div class="row g-4" id="publicReviewsGrid">
+      <div class="col-12 text-center muted">Loading reviews...</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container d-flex flex-wrap justify-content-between gap-3">
+    <span class="brand">THE DAILY GRIND</span>
+    <span>Freshly made. Happily shared.</span>
+    <span>© <span id="year"></span> The Daily Grind</span>
+  </div>
+</footer>
+
+<!-- CART -->
+<div class="offcanvas offcanvas-end cart-panel" tabindex="-1" id="cartPanel">
+  <div class="offcanvas-header">
+    <div>
+      <p class="eyebrow dark mb-1">YOUR SELECTION</p>
+      <h4 class="mb-0">Your order</h4>
+    </div>
+    <button class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+
+  <div class="offcanvas-body d-flex flex-column">
+    <div id="cartItems" class="flex-grow-1"></div>
+
+    <div class="cart-total">
+      <div class="d-flex justify-content-between mb-3">
+        <span>Subtotal</span>
+        <strong id="cartTotal">₹0</strong>
+      </div>
+
+      <label class="form-label" for="tableNumber">Table number</label>
+      <input class="form-control mb-3" id="tableNumber" type="number" min="1" max="100" placeholder="e.g. 05">
+
+      <button class="btn btn-copper w-100" id="checkoutBtn">Continue to payment</button>
+      <p class="small muted mt-2 mb-0">Please check your items and table number before placing the order.</p>
+    </div>
+  </div>
 </div>
 
-  <script type="module" src="manager.js"></script>
+<!-- CUSTOMER ORDER HISTORY -->
+<div class="modal fade" id="customerOrdersModal" tabindex="-1" aria-labelledby="customerOrdersTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content payment-modal">
+      <div class="modal-header border-0">
+        <div>
+          <p class="eyebrow dark mb-1">ORDER HISTORY</p>
+          <h4 class="mb-0" id="customerOrdersTitle">Your Orders</h4>
+        </div>
+        <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="small muted">Create an account or sign in to see your orders on this and other devices.</p>
+
+        <div id="customerAuthPanel">
+          <form id="customerAuthForm">
+            <h5 id="customerAuthTitle" class="mb-3">Sign in to your account</h5>
+
+            <div class="mb-3" id="customerNameField" hidden>
+              <label class="form-label" for="customerRegisterName">Your name</label>
+              <input class="form-control" id="customerRegisterName" type="text" maxlength="60" autocomplete="name" placeholder="Enter your name">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="customerEmail">Email address</label>
+              <input class="form-control" id="customerEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="customerPassword">Password</label>
+              <input class="form-control" id="customerPassword" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters">
+            </div>
+
+            <div id="customerAuthError" class="small text-danger mb-3" role="alert"></div>
+            <button class="btn btn-copper w-100" id="customerAuthSubmit" type="submit">Sign in</button>
+            <button class="btn btn-link w-100 mt-2" id="customerAuthSwitch" type="button">New here? Create an account</button>
+          </form>
+        </div>
+
+        <div id="customerSignedInPanel" hidden class="mb-3">
+          <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+            <span class="small muted">Signed in as <strong id="customerSignedInEmail"></strong></span>
+            <button class="btn btn-sm btn-outline-secondary" id="customerSignOut" type="button">Sign out</button>
+          </div>
+        </div>
+
+        <div id="customerOrdersPanel" hidden>
+          <hr>
+          <p class="small muted">Your previous orders and their latest status.</p>
+          <div id="customerOrdersList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content payment-modal">
+      <div class="modal-header border-0">
+        <div>
+          <p class="eyebrow dark mb-1">ALMOST THERE</p>
+          <h4 class="mb-0">Complete your order</h4>
+        </div>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="payment-total">
+          <span>Amount to pay</span>
+          <strong id="payAmount">₹0</strong>
+        </div>
+
+        <p class="small muted">Pay using your UPI app to the cafe's UPI ID below. Then tap “I have paid”. The manager will verify the payment in the merchant UPI app before accepting your order.</p>
+
+        <div class="upi-box">
+          <span class="small muted">CAFE UPI ID</span>
+          <strong id="upiId">Set cafe UPI ID in firebase-config.js</strong>
+          <button class="btn btn-sm btn-outline-dark mt-2" id="copyUpi">Copy UPI ID</button>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="customerName">Your name <span class="text-danger">*</span></label>
+          <input id="customerName" class="form-control" type="text" maxlength="60" placeholder="Enter your name" required>
+          <small class="text-muted">Please enter your name to place an order.</small>
+        </div>
+
+        <button class="btn btn-copper w-100" id="placeOrderBtn">I have paid — place order</button>
+        <p class="tiny muted mt-2 mb-0">Tapping this button only notifies the cafe. It does not prove that payment succeeded.</p>
+        <div id="orderFeedback" class="mt-3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER REJECTION POPUP -->
+<div class="modal fade" id="orderRejectedModal" tabindex="-1" aria-labelledby="orderRejectedTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content order-rejected-popup">
+      <div class="modal-header border-0 pb-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body text-center px-4 pb-4">
+        <div class="rejection-icon">✕</div>
+        <h3 id="orderRejectedTitle" class="rejection-heading">Order Rejected!</h3>
+        <p class="text-muted mb-3">Sorry! The cafe has rejected your order.</p>
+
+        <div class="rejected-order-details">
+          <strong>Rejected Order:</strong>
+          <p id="rejectedOrderItems" class="mb-0 mt-2"></p>
+        </div>
+
+        <p class="small text-muted mt-3">Please contact the cafe staff for more information.</p>
+        <button type="button" class="btn rejection-ok-btn w-100 mt-2" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER REVIEW MODAL -->
+<div class="modal fade" id="customerReviewModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content payment-modal">
+      <div class="modal-header border-0">
+        <div>
+          <p class="eyebrow dark mb-1">SHARE YOUR EXPERIENCE</p>
+          <h4 class="mb-0">Write a Review</h4>
+        </div>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <form id="customerReviewForm">
+
+          <div class="mb-3">
+            <label for="reviewProductSelect" class="form-label">Choose the product you want to review</label>
+            <select id="reviewProductSelect" required>
+              <option value="">Select a product</option>
+            </select>
+            <small class="text-muted">You can review products from this completed order.</small>
+          </div>
+
+          <label class="form-label">Your rating</label>
+
+          <div class="review-stars mb-3">
+            <input type="radio" name="reviewRating" id="star5" value="5">
+            <label for="star5">★</label>
+
+            <input type="radio" name="reviewRating" id="star4" value="4">
+            <label for="star4">★</label>
+
+            <input type="radio" name="reviewRating" id="star3" value="3">
+            <label for="star3">★</label>
+
+            <input type="radio" name="reviewRating" id="star2" value="2">
+            <label for="star2">★</label>
+
+            <input type="radio" name="reviewRating" id="star1" value="1">
+            <label for="star1">★</label>
+          </div>
+
+          <label for="reviewText" class="form-label">Your experience</label>
+          <textarea class="form-control" id="reviewText" rows="4" maxlength="1000" placeholder="Tell us about this product..." required></textarea>
+
+          <div id="reviewFeedback" class="small mt-3" role="alert"></div>
+
+          <button type="submit" id="submitReviewBtn" class="btn btn-copper w-100 mt-3">
+            Submit Review
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="siteToast" class="toast">
+    <div class="toast-body" id="toastText"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="customer.js"></script>
 
 </body>
 </html>
