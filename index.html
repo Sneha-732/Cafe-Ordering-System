@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,23 +6,183 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171512">
   <title>The Daily Grind | Cafe</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orders-feature.css">
+
+  <style>
+    /* TOP RATED PRODUCTS */
+    .top-rated-section {
+      margin: 28px 0 38px;
+      padding: 26px;
+      background: #f8f4ee;
+      border: 1px solid #eee5da;
+      border-radius: 16px;
+    }
+
+    .top-rated-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .top-rated-heading h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 25px;
+      color: #2b1c14;
+      margin: 0;
+    }
+
+    .top-rated-heading p {
+      color: #82776e;
+      font-size: 12px;
+      margin: 6px 0 0;
+    }
+
+    .top-rated-card {
+      height: 100%;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid #eee7df;
+      border-radius: 13px;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .top-rated-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(40, 25, 15, .09);
+    }
+
+    .top-rated-image {
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+      display: block;
+      background: #eee8e0;
+    }
+
+    .top-rated-content {
+      padding: 17px;
+    }
+
+    .top-rated-category {
+      color: #a36b48;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .top-rated-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 19px;
+      color: #2b1c14;
+      margin: 7px 0;
+    }
+
+    .top-rated-rating {
+      color: #d69a35;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    .top-rated-rating strong {
+      color: #35251d;
+      letter-spacing: 0;
+      font-size: 13px;
+      margin-left: 5px;
+    }
+
+    .top-rated-count {
+      color: #897e75;
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .top-rated-comments {
+      border-top: 1px solid #f0ebe5;
+      margin-top: 13px;
+      padding-top: 12px;
+    }
+
+    .top-rated-comment {
+      color: #6e6259;
+      font-size: 11px;
+      line-height: 1.6;
+      margin: 0 0 9px;
+      overflow-wrap: anywhere;
+    }
+
+    .top-rated-comment:last-child {
+      margin-bottom: 0;
+    }
+
+    .top-rated-comment strong {
+      color: #35251d;
+    }
+
+    .top-rated-empty {
+      width: 100%;
+      padding: 22px;
+      text-align: center;
+      color: #82776e;
+      font-size: 13px;
+      background: #fff;
+      border: 1px dashed #dfd2c5;
+      border-radius: 12px;
+    }
+
+    #reviewProductSelect {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #e8dfd5;
+      border-radius: 8px;
+      background: #fff;
+      color: #29221d;
+      font-size: 13px;
+    }
+
+    @media (max-width: 575px) {
+      .top-rated-section {
+        padding: 17px;
+      }
+
+      .top-rated-heading h3 {
+        font-size: 22px;
+      }
+    }
+  </style>
 </head>
+
 <body>
+
 <nav class="navbar navbar-expand-lg navbar-dark site-nav sticky-top">
   <div class="container">
-    <a class="navbar-brand brand" href="#"><span class="brand-mark">D</span><span id="navCafeName">THE DAILY GRIND</span></a>
-    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navMenu"><span class="navbar-toggler-icon"></span></button>
+    <a class="navbar-brand brand" href="#">
+      <span class="brand-mark">D</span>
+      <span id="navCafeName">THE DAILY GRIND</span>
+    </a>
+
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
     <div class="collapse navbar-collapse" id="navMenu">
       <div class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
-        <a class="nav-link" href="#menu">Menu</a><a class="nav-link" href="#story">Our cafe</a>
-        <button class="btn btn-outline-light btn-sm rounded-pill px-3" id="customerOrdersOpen">Your Orders</button>
-        <button class="btn btn-outline-light btn-sm rounded-pill px-3" id="cartOpen">Your order <span id="cartCount" class="cart-count">0</span></button>
+        <a class="nav-link" href="#menu">Menu</a>
+        <a class="nav-link" href="#story">Our cafe</a>
+        <a class="nav-link" href="#reviews">Reviews</a>
+        <button class="btn btn-outline-light btn-sm rounded-pill px-3" id="customerOrdersOpen">Order History</button>
+        <button class="btn btn-outline-light btn-sm rounded-pill px-3" id="cartOpen">
+          Your orders <span id="cartCount" class="cart-count">0</span>
+        </button>
       </div>
     </div>
   </div>
@@ -33,20 +194,53 @@
     <p class="eyebrow">GOOD COFFEE. GOOD FOOD. GOOD MOOD.</p>
     <h1>A little pause.<br><em>A lot of flavour.</em></h1>
     <p class="hero-copy">Freshly prepared favourites, thoughtful ingredients and your kind of cafe moment.</p>
-    <a class="btn btn-copper btn-lg rounded-pill px-4" href="#menu">Explore the menu <span aria-hidden="true">↗</span></a>
+    <a class="btn btn-copper btn-lg rounded-pill px-4" href="#menu">
+      Explore the menu <span aria-hidden="true">↗</span>
+    </a>
   </div>
   <div class="hero-note">MADE FRESH · SERVED WITH CARE</div>
 </header>
 
-<section class="intro-strip"><div class="container d-flex flex-wrap justify-content-between gap-3"><span>☕ Coffee worth slowing down for</span><span>✦ Freshly prepared to order</span><span>⌂ Scan your table QR to order</span></div></section>
+<section class="intro-strip">
+  <div class="container d-flex flex-wrap justify-content-between gap-3">
+    <span>☕ Coffee worth slowing down for</span>
+    <span>✦ Freshly prepared to order</span>
+    <span>⌂ Scan your table QR to order</span>
+  </div>
+</section>
 
 <main>
+
 <section class="section-pad" id="menu">
   <div class="container">
+
     <div class="section-heading">
-      <div><p class="eyebrow dark">A FEW HOUSE FAVOURITES</p><h2>Made for your <em>cravings.</em></h2></div>
+      <div>
+        <p class="eyebrow dark">A FEW HOUSE FAVOURITES</p>
+        <h2>Made for your <em>cravings.</em></h2>
+      </div>
       <p class="muted section-side">Choose your favourites and we'll bring them to your table.</p>
     </div>
+
+    <!-- TOP RATED PRODUCTS -->
+    <div class="top-rated-section" id="topRatedSection">
+      <div class="top-rated-heading">
+        <div>
+          <p class="eyebrow dark mb-2">CUSTOMER FAVOURITES</p>
+          <h3>Top Rated <em>Products.</em></h3>
+          <p>Our most loved items, based on approved customer reviews.</p>
+        </div>
+        <span class="small muted">★ Rated 4 stars and above</span>
+      </div>
+
+      <div class="row g-4" id="topRatedGrid">
+        <div class="col-12">
+          <div class="top-rated-empty">Loading top rated products...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORY FILTERS -->
     <div class="menu-tabs" id="categoryTabs">
       <button class="menu-tab active" data-category="All">All</button>
       <button class="menu-tab" data-category="Coffee">Coffee</button>
@@ -54,56 +248,119 @@
       <button class="menu-tab" data-category="Desserts">Desserts</button>
       <button class="menu-tab" data-category="Drinks">Drinks</button>
     </div>
+
     <div class="row g-4" id="menuGrid"></div>
   </div>
 </section>
 
-<section class="story-section" id="story"><div class="container"><div class="row align-items-center g-5">
-  <div class="col-lg-6"><div class="story-image"></div></div>
-  <div class="col-lg-6"><p class="eyebrow">THE CAFE FEELING</p><h2>Good things take<br><em>a little time.</em></h2><p class="story-copy">We believe the best cafe moments are simple: a familiar favourite, something new to try and a table where you can take your time.</p><p class="story-copy">Place your order from your table. Our team will take it from there.</p><a href="#menu" class="text-link">Find your favourite ↗</a></div>
-</div></div></section>
+<section class="story-section" id="story">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="story-image"></div>
+      </div>
+      <div class="col-lg-6">
+        <p class="eyebrow">THE CAFE FEELING</p>
+        <h2>Good things take<br><em>a little time.</em></h2>
+        <p class="story-copy">We believe the best cafe moments are simple: a familiar favourite, something new to try and a table where you can take your time.</p>
+        <p class="story-copy">Place your order from your table. Our team will take it from there.</p>
+        <a href="#menu" class="text-link">Find your favourite ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad" id="reviews">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow dark">KIND WORDS FROM OUR CUSTOMERS</p>
+        <h2>What people <em>say.</em></h2>
+      </div>
+      <div class="text-end">
+        <h3 id="averageRating">— / 5</h3>
+        <p class="muted mb-0" id="totalReviews">No reviews yet</p>
+      </div>
+    </div>
+
+    <div class="row g-4" id="publicReviewsGrid">
+      <div class="col-12 text-center muted">Loading reviews...</div>
+    </div>
+  </div>
+</section>
+
 </main>
 
-<footer class="site-footer"><div class="container d-flex flex-wrap justify-content-between gap-3"><span class="brand">THE DAILY GRIND</span><span>Freshly made. Happily shared.</span><span>© <span id="year"></span> The Daily Grind</span></div></footer>
+<footer class="site-footer">
+  <div class="container d-flex flex-wrap justify-content-between gap-3">
+    <span class="brand">THE DAILY GRIND</span>
+    <span>Freshly made. Happily shared.</span>
+    <span>© <span id="year"></span> The Daily Grind</span>
+  </div>
+</footer>
 
+<!-- CART -->
 <div class="offcanvas offcanvas-end cart-panel" tabindex="-1" id="cartPanel">
-  <div class="offcanvas-header"><div><p class="eyebrow dark mb-1">YOUR SELECTION</p><h4 class="mb-0">Your order</h4></div><button class="btn-close" data-bs-dismiss="offcanvas"></button></div>
+  <div class="offcanvas-header">
+    <div>
+      <p class="eyebrow dark mb-1">YOUR SELECTION</p>
+      <h4 class="mb-0">Your order</h4>
+    </div>
+    <button class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+
   <div class="offcanvas-body d-flex flex-column">
     <div id="cartItems" class="flex-grow-1"></div>
-    <div class="cart-total"><div class="d-flex justify-content-between mb-3"><span>Subtotal</span><strong id="cartTotal">₹0</strong></div>
-      <label class="form-label" for="tableNumber">Table number</label><input class="form-control mb-3" id="tableNumber" type="number" min="1" max="100" placeholder="e.g. 05">
+
+    <div class="cart-total">
+      <div class="d-flex justify-content-between mb-3">
+        <span>Subtotal</span>
+        <strong id="cartTotal">₹0</strong>
+      </div>
+
+      <label class="form-label" for="tableNumber">Table number</label>
+      <input class="form-control mb-3" id="tableNumber" type="number" min="1" max="100" placeholder="e.g. 05">
+
       <button class="btn btn-copper w-100" id="checkoutBtn">Continue to payment</button>
       <p class="small muted mt-2 mb-0">Please check your items and table number before placing the order.</p>
     </div>
   </div>
 </div>
 
-<!-- Customer order history -->
+<!-- CUSTOMER ORDER HISTORY -->
 <div class="modal fade" id="customerOrdersModal" tabindex="-1" aria-labelledby="customerOrdersTitle" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content payment-modal">
       <div class="modal-header border-0">
-        <div><p class="eyebrow dark mb-1">ORDER HISTORY</p><h4 class="mb-0" id="customerOrdersTitle">Your Orders</h4></div>
+        <div>
+          <p class="eyebrow dark mb-1">ORDER HISTORY</p>
+          <h4 class="mb-0" id="customerOrdersTitle">Your Orders</h4>
+        </div>
         <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
+
       <div class="modal-body">
         <p class="small muted">Create an account or sign in to see your orders on this and other devices.</p>
 
         <div id="customerAuthPanel">
           <form id="customerAuthForm">
             <h5 id="customerAuthTitle" class="mb-3">Sign in to your account</h5>
+
             <div class="mb-3" id="customerNameField" hidden>
               <label class="form-label" for="customerRegisterName">Your name</label>
               <input class="form-control" id="customerRegisterName" type="text" maxlength="60" autocomplete="name" placeholder="Enter your name">
             </div>
+
             <div class="mb-3">
               <label class="form-label" for="customerEmail">Email address</label>
               <input class="form-control" id="customerEmail" type="email" autocomplete="email" required placeholder="you@example.com">
             </div>
+
             <div class="mb-3">
               <label class="form-label" for="customerPassword">Password</label>
               <input class="form-control" id="customerPassword" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters">
             </div>
+
             <div id="customerAuthError" class="small text-danger mb-3" role="alert"></div>
             <button class="btn btn-copper w-100" id="customerAuthSubmit" type="submit">Sign in</button>
             <button class="btn btn-link w-100 mt-2" id="customerAuthSwitch" type="button">New here? Create an account</button>
@@ -127,72 +384,136 @@
   </div>
 </div>
 
-<div class="modal fade" id="paymentModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content payment-modal">
-  <div class="modal-header border-0"><div><p class="eyebrow dark mb-1">ALMOST THERE</p><h4 class="mb-0">Complete your order</h4></div><button class="btn-close" data-bs-dismiss="modal"></button></div>
-  <div class="modal-body">
-    <div class="payment-total"><span>Amount to pay</span><strong id="payAmount">₹0</strong></div>
-    <p class="small muted">Pay using your UPI app to the cafe's UPI ID below. Then tap “I have paid”. The manager will verify the payment in the merchant UPI app before accepting your order.</p>
-    <div class="upi-box"><span class="small muted">CAFE UPI ID</span><strong id="upiId">Set cafe UPI ID in firebase-config.js</strong><button class="btn btn-sm btn-outline-dark mt-2" id="copyUpi">Copy UPI ID</button></div>
-    <div class="mb-3">
-      <label class="form-label" for="customerName">Your name <span class="text-danger">*</span></label>
-      <input id="customerName" class="form-control" type="text" maxlength="60" placeholder="Enter your name" required>
-      <small class="text-muted">Please enter your name to place an order.</small>
-    </div>
-    <button class="btn btn-copper w-100" id="placeOrderBtn">I have paid — place order</button>
-    <p class="tiny muted mt-2 mb-0">Tapping this button only notifies the cafe. It does not prove that payment succeeded.</p>
-    <div id="orderFeedback" class="mt-3"></div>
-  </div>
-</div></div></div>
-
-<!-- Order Rejection Popup -->
-<div class="modal fade" id="orderRejectedModal" tabindex="-1"
-     aria-labelledby="orderRejectedTitle" aria-hidden="true">
-
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content order-rejected-popup">
-
-            <div class="modal-header border-0 pb-0">
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal"
-                        aria-label="Close"></button>
-            </div>
-
-            <div class="modal-body text-center px-4 pb-4">
-
-                <div class="rejection-icon">
-                    ✕
-                </div>
-
-                <h3 id="orderRejectedTitle" class="rejection-heading">
-                    Order Rejected!
-                </h3>
-
-                <p class="text-muted mb-3">
-                    Sorry! The cafe has rejected your order.
-                </p>
-
-                <div class="rejected-order-details">
-                    <strong>Rejected Order:</strong>
-                    <p id="rejectedOrderItems" class="mb-0 mt-2"></p>
-                </div>
-
-                <p class="small text-muted mt-3">
-                    Please contact the cafe staff for more information.
-                </p>
-
-                <button type="button"
-                        class="btn rejection-ok-btn w-100 mt-2"
-                        data-bs-dismiss="modal">
-                    OK
-                </button>
-
-            </div>
+<!-- PAYMENT MODAL -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content payment-modal">
+      <div class="modal-header border-0">
+        <div>
+          <p class="eyebrow dark mb-1">ALMOST THERE</p>
+          <h4 class="mb-0">Complete your order</h4>
         </div>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="payment-total">
+          <span>Amount to pay</span>
+          <strong id="payAmount">₹0</strong>
+        </div>
+
+        <p class="small muted">Pay using your UPI app to the cafe's UPI ID below. Then tap “I have paid”. The manager will verify the payment in the merchant UPI app before accepting your order.</p>
+
+        <div class="upi-box">
+          <span class="small muted">CAFE UPI ID</span>
+          <strong id="upiId">Set cafe UPI ID in firebase-config.js</strong>
+          <button class="btn btn-sm btn-outline-dark mt-2" id="copyUpi">Copy UPI ID</button>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="customerName">Your name <span class="text-danger">*</span></label>
+          <input id="customerName" class="form-control" type="text" maxlength="60" placeholder="Enter your name" required>
+          <small class="text-muted">Please enter your name to place an order.</small>
+        </div>
+
+        <button class="btn btn-copper w-100" id="placeOrderBtn">I have paid — place order</button>
+        <p class="tiny muted mt-2 mb-0">Tapping this button only notifies the cafe. It does not prove that payment succeeded.</p>
+        <div id="orderFeedback" class="mt-3"></div>
+      </div>
     </div>
+  </div>
 </div>
 
-<div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="siteToast" class="toast"><div class="toast-body" id="toastText"></div></div></div>
+<!-- ORDER REJECTION POPUP -->
+<div class="modal fade" id="orderRejectedModal" tabindex="-1" aria-labelledby="orderRejectedTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content order-rejected-popup">
+      <div class="modal-header border-0 pb-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body text-center px-4 pb-4">
+        <div class="rejection-icon">✕</div>
+        <h3 id="orderRejectedTitle" class="rejection-heading">Order Rejected!</h3>
+        <p class="text-muted mb-3">Sorry! The cafe has rejected your order.</p>
+
+        <div class="rejected-order-details">
+          <strong>Rejected Order:</strong>
+          <p id="rejectedOrderItems" class="mb-0 mt-2"></p>
+        </div>
+
+        <p class="small text-muted mt-3">Please contact the cafe staff for more information.</p>
+        <button type="button" class="btn rejection-ok-btn w-100 mt-2" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER REVIEW MODAL -->
+<div class="modal fade" id="customerReviewModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content payment-modal">
+      <div class="modal-header border-0">
+        <div>
+          <p class="eyebrow dark mb-1">SHARE YOUR EXPERIENCE</p>
+          <h4 class="mb-0">Write a Review</h4>
+        </div>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <form id="customerReviewForm">
+
+          <div class="mb-3">
+            <label for="reviewProductSelect" class="form-label">Choose the product you want to review</label>
+            <select id="reviewProductSelect" required>
+              <option value="">Select a product</option>
+            </select>
+            <small class="text-muted">You can review products from this completed order.</small>
+          </div>
+
+          <label class="form-label">Your rating</label>
+
+          <div class="review-stars mb-3">
+            <input type="radio" name="reviewRating" id="star5" value="5">
+            <label for="star5">★</label>
+
+            <input type="radio" name="reviewRating" id="star4" value="4">
+            <label for="star4">★</label>
+
+            <input type="radio" name="reviewRating" id="star3" value="3">
+            <label for="star3">★</label>
+
+            <input type="radio" name="reviewRating" id="star2" value="2">
+            <label for="star2">★</label>
+
+            <input type="radio" name="reviewRating" id="star1" value="1">
+            <label for="star1">★</label>
+          </div>
+
+          <label for="reviewText" class="form-label">Your experience</label>
+          <textarea class="form-control" id="reviewText" rows="4" maxlength="1000" placeholder="Tell us about this product..." required></textarea>
+
+          <div id="reviewFeedback" class="small mt-3" role="alert"></div>
+
+          <button type="submit" id="submitReviewBtn" class="btn btn-copper w-100 mt-3">
+            Submit Review
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="siteToast" class="toast">
+    <div class="toast-body" id="toastText"></div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script type="module" src="customer.js"></script>
-</body></html>
+
+</body>
+</html>
