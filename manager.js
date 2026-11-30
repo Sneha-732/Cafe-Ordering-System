@@ -43,6 +43,9 @@ let currentPopupType = null;
 
 let ordersUnsubscribe = null;
 let menuUnsubscribe = null;
+let reviewsUnsubscribe = null;
+let allReviews = [];
+let reviewFilter = "all";
 
 // ==========================================
 // HELPER FUNCTIONS
@@ -289,7 +292,12 @@ onAuthStateChanged(auth, async user => {
         menuUnsubscribe();
         menuUnsubscribe = null;
     }
+if (reviewsUnsubscribe) {
+    reviewsUnsubscribe();
+    reviewsUnsubscribe = null;
+}
 
+allReviews = [];
     allOrders = [];
     allProducts = [];
 
@@ -335,9 +343,9 @@ onAuthStateChanged(auth, async user => {
 
         await seedDefaultMenu();
 
-        listenOrders();
-        listenMenu();
-
+       listenOrders();
+listenMenu();
+listenReviews();
     } catch (error) {
 
         console.error("Manager authorization/loading error:", error);
@@ -982,14 +990,298 @@ $("ordersList").addEventListener("click", async event => {
     }
 });
 
+
+document.querySelectorAll(".filter-bar button").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        // Get selected status
+        filter = button.dataset.filter;
+
+        // Remove active class from all buttons
+        document.querySelectorAll(".filter-bar button").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        // Highlight clicked button
+        button.classList.add("active");
+
+        // Display filtered orders
+        renderOrders();
+
+    });
+
+});
+
+// SIDEBAR ACTIVE MENU
+document.querySelectorAll(".nav-item").forEach(item => {
+    item.addEventListener("click", function () {
+
+        // Remove active from all sidebar links
+        document.querySelectorAll(".nav-item").forEach(link => {
+            link.classList.remove("active");
+        });
+
+        // Highlight clicked link
+        this.classList.add("active");
+    });
+});
+
 // ==========================================
-// ORDER FILTER BUTTONS
+// REVIEW MANAGEMENT SYSTEM
 // ==========================================
 
+// Listen to all customer reviews in real time
+function listenReviews() {
 
-// ==========================================
-// REAL-TIME MENU LISTENER
-// ==========================================
+    if (reviewsUnsubscribe) {
+        reviewsUnsubscribe();
+    }
+
+    reviewsUnsubscribe = onSnapshot(
+        collection(db, "reviews"),
+
+        snapshot => {
+
+            allReviews = snapshot.docs.map(reviewDoc => ({
+                id: reviewDoc.id,
+                ...reviewDoc.data()
+            }));
+
+            allReviews.sort((a, b) => {
+                const dateA = a.createdAt?.toMillis?.() || 0;
+                const dateB = b.createdAt?.toMillis?.() || 0;
+
+                return dateB - dateA;
+            });
+
+            renderReviewStatistics();
+            renderManagerReviews();
+
+        },
+
+        error => {
+
+            console.error("Reviews loading error:", error);
+
+            $("managerReviewsList").innerHTML = `
+                <div class="empty-state">
+                    Could not load reviews:
+                    ${escapeHtml(error.message)}
+                </div>
+            `;
+        }
+    );
+}
+
+
+// Display review counts
+function renderReviewStatistics() {
+
+    $("pendingReviewsCount").textContent =
+        allReviews.filter(review =>
+            review.status === "pending"
+        ).length;
+
+    $("approvedReviewsCount").textContent =
+        allReviews.filter(review =>
+            review.status === "approved"
+        ).length;
+
+    $("rejectedReviewsCount").textContent =
+        allReviews.filter(review =>
+            review.status === "rejected"
+        ).length;
+}
+
+
+// Display reviews
+function renderManagerReviews() {
+
+    const container = $("managerReviewsList");
+
+    let shownReviews = allReviews;
+
+    if (reviewFilter !== "all") {
+        shownReviews = allReviews.filter(review =>
+            review.status === reviewFilter
+        );
+    }
+
+    if (!shownReviews.length) {
+
+        container.innerHTML = `
+            <div class="empty-state">
+                No ${reviewFilter === "all" ? "" : reviewFilter}
+                reviews found.
+            </div>
+        `;
+
+        return;
+    }
+
+    container.innerHTML = shownReviews.map(review => {
+
+        const date = review.createdAt?.toDate
+            ? review.createdAt.toDate().toLocaleString("en-IN")
+            : "Date unavailable";
+
+        const rating = Math.max(
+            0,
+            Math.min(5, Number(review.rating) || 0)
+        );
+
+        return `
+            <article class="manager-review-card">
+
+                <div class="manager-review-top">
+
+                    <div>
+                        <strong>
+                            ${escapeHtml(review.customerName || "Customer")}
+                        </strong>
+
+                        <div class="small muted mt-1">
+                            Order: ${escapeHtml(review.orderId || review.id)}
+                        </div>
+
+                        <div class="small muted">
+                            ${escapeHtml(date)}
+                        </div>
+                    </div>
+
+                    <span class="review-status ${escapeHtml(review.status)}">
+                        ${escapeHtml(review.status)}
+                    </span>
+
+                </div>
+
+                <div class="manager-review-stars">
+                    ${"★".repeat(rating)}${"☆".repeat(5 - rating)}
+                </div>
+
+                <p class="manager-review-text">
+                    ${escapeHtml(review.reviewText || "")}
+                </p>
+
+                <div class="review-actions">
+
+                    ${review.status !== "approved" ? `
+                        <button
+                            class="approve-review-btn"
+                            data-review-action="approve"
+                            data-review-id="${escapeHtml(review.id)}">
+                            Approve
+                        </button>
+                    ` : ""}
+
+                    ${review.status !== "rejected" ? `
+                        <button
+                            class="reject-review-btn"
+                            data-review-action="reject"
+                            data-review-id="${escapeHtml(review.id)}">
+                            Reject
+                        </button>
+                    ` : ""}
+
+                    <button
+                        class="delete-review-btn"
+                        data-review-action="delete"
+                        data-review-id="${escapeHtml(review.id)}">
+                        Delete
+                    </button>
+
+                </div>
+
+            </article>
+        `;
+
+    }).join("");
+}
+
+
+// Review filter buttons
+$("reviewFilterBar").addEventListener("click", event => {
+
+    const button = event.target.closest("[data-review-filter]");
+
+    if (!button) return;
+
+    reviewFilter = button.dataset.reviewFilter;
+
+    document.querySelectorAll(
+        "#reviewFilterBar button"
+    ).forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    renderManagerReviews();
+});
+
+
+// Approve, reject and delete reviews
+$("managerReviewsList").addEventListener("click", async event => {
+
+    const button = event.target.closest("[data-review-action]");
+
+    if (!button) return;
+
+    const reviewId = button.dataset.reviewId;
+    const action = button.dataset.reviewAction;
+
+    if (action === "delete") {
+
+        if (!confirm("Are you sure you want to delete this review?")) {
+            return;
+        }
+
+    }
+
+    button.disabled = true;
+
+    try {
+
+        if (action === "approve") {
+
+            await updateDoc(
+                doc(db, "reviews", reviewId),
+                {
+                    status: "approved",
+                    moderatedAt: serverTimestamp()
+                }
+            );
+
+        } else if (action === "reject") {
+
+            await updateDoc(
+                doc(db, "reviews", reviewId),
+                {
+                    status: "rejected",
+                    moderatedAt: serverTimestamp()
+                }
+            );
+
+        } else if (action === "delete") {
+
+            await deleteDoc(
+                doc(db, "reviews", reviewId)
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error("Review update error:", error);
+
+        alert(
+            "Could not update review: " + error.message
+        );
+
+        button.disabled = false;
+    }
+});
 
 function listenMenu() {
 
