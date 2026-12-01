@@ -1014,17 +1014,87 @@ document.querySelectorAll(".filter-bar button").forEach(button => {
 });
 
 // SIDEBAR ACTIVE MENU
+// ==========================================
+// RESPONSIVE MOBILE SIDEBAR
+// ==========================================
+
+const sidebar = document.querySelector(".sidebar");
+const mobileMenuBtn = $("mobileMenuBtn");
+const sidebarOverlay = $("sidebarOverlay");
+
+function openMobileSidebar() {
+    sidebar.classList.add("open");
+    sidebarOverlay.classList.add("show");
+    document.body.classList.add("sidebar-open");
+
+    mobileMenuBtn.setAttribute("aria-expanded", "true");
+    mobileMenuBtn.setAttribute("aria-label", "Close navigation menu");
+    mobileMenuBtn.textContent = "✕";
+}
+
+function closeMobileSidebar() {
+    sidebar.classList.remove("open");
+    sidebarOverlay.classList.remove("show");
+    document.body.classList.remove("sidebar-open");
+
+    mobileMenuBtn.setAttribute("aria-expanded", "false");
+    mobileMenuBtn.setAttribute("aria-label", "Open navigation menu");
+    mobileMenuBtn.textContent = "☰";
+}
+const sidebarCloseBtn = $("sidebarCloseBtn");
+
+sidebarCloseBtn.addEventListener("click", closeMobileSidebar);
+
+// Hamburger button
+mobileMenuBtn.addEventListener("click", () => {
+
+    if (sidebar.classList.contains("open")) {
+        closeMobileSidebar();
+    } else {
+        openMobileSidebar();
+    }
+
+});
+
+// Close when clicking outside
+sidebarOverlay.addEventListener("click", closeMobileSidebar);
+
+// Sidebar navigation
 document.querySelectorAll(".nav-item").forEach(item => {
+
     item.addEventListener("click", function () {
 
-        // Remove active from all sidebar links
         document.querySelectorAll(".nav-item").forEach(link => {
             link.classList.remove("active");
         });
 
-        // Highlight clicked link
         this.classList.add("active");
+
+        // Close sidebar after selecting a section
+        if (window.innerWidth <= 700) {
+            closeMobileSidebar();
+        }
+
     });
+
+});
+
+// Close using Escape key
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+        closeMobileSidebar();
+    }
+
+});
+
+// Close sidebar if screen becomes desktop-sized
+window.addEventListener("resize", () => {
+
+    if (window.innerWidth > 700) {
+        closeMobileSidebar();
+    }
+
 });
 
 // ==========================================
